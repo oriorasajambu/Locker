@@ -12,6 +12,14 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
+/**
+ * Defines the routing logic for user-related API endpoints.
+ *
+ * This function sets up all the routes for user management, including
+ * fetching, creating, updating, and deleting users.
+ *
+ * @return A Ktor Route object containing the user routes.
+ */
 fun Route.userRoutes() {
     // Resolve at route-setup time — once per server start, not per request
     val getAllUsers = inject<GetAllUsersUseCase>()
@@ -22,14 +30,26 @@ fun Route.userRoutes() {
 
     route("/users") {
 
-        // GET /api/v1/users
+        /**
+         * Handles GET requests to retrieve all users.
+         *
+         * Endpoint: `/api/v1/users`
+         *
+         * @return A list of all users in response format.
+         */
         get {
             call.respondCatching(payloadName = "GetAllUsers") {
                 getAllUsers().map { it.toResponse() }
             }
         }
 
-        // GET /api/v1/users?page=1&limit=20
+        /**
+         * Handles GET requests to retrieve a paginated list of users.
+         *
+         * Endpoint: `/api/v1/users/paged?page={page}&limit={limit}`
+         *
+         * @return A PagedResponse containing the list of users and pagination metadata.
+         */
         get("/paged") {
             call.respondCatching(payloadName = "GetUsersPaged") {
                 val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 1
@@ -38,7 +58,14 @@ fun Route.userRoutes() {
             }
         }
 
-        // GET /api/v1/users/{id}
+        /**
+         * Handles GET requests to retrieve a single user by ID.
+         *
+         * Endpoint: `/api/v1/users/{id}`
+         *
+         * @return The requested user in response format.
+         * @throws AppException.BadRequest if the ID is not a valid integer.
+         */
         get("/{id}") {
             call.respondCatching(payloadName = "GetUserById") {
                 val id = call.parameters["id"]?.toIntOrNull()
@@ -47,7 +74,15 @@ fun Route.userRoutes() {
             }
         }
 
-        // POST /api/v1/users
+        /**
+         * Handles POST requests to create a new user.
+         *
+         * Endpoint: `/api/v1/users`
+         *
+         * @param request The user data to be created.
+         * @return The newly created user in response format, with HTTP 201 Created status.
+         * @throws AppException.BadRequest if the request payload is invalid.
+         */
         post {
             call.respondCatching(
                 payloadName = "CreateUser",
@@ -59,7 +94,16 @@ fun Route.userRoutes() {
             }
         }
 
-        // PUT /api/v1/users/{id}
+        /**
+         * Handles PUT requests to update an existing user.
+         *
+         * Endpoint: `/api/v1/users/{id}`
+         *
+         * @param id The ID of the user to update.
+         * @param request The user data containing the updated information.
+         * @return The updated user in response format.
+         * @throws AppException.BadRequest if the ID or request payload is invalid.
+         */
         put("/{id}") {
             call.respondCatching(payloadName = "UpdateUser") {
                 val id = call.parameters["id"]?.toIntOrNull()
@@ -70,7 +114,15 @@ fun Route.userRoutes() {
             }
         }
 
-        // DELETE /api/v1/users/{id}
+        /**
+         * Handles DELETE requests to remove a user by ID.
+         *
+         * Endpoint: `/api/v1/users/{id}`
+         *
+         * @param id The ID of the user to delete.
+         * @return A successful response (HTTP 200 OK) with no content.
+         * @throws AppException.BadRequest if the ID is not a valid integer.
+         */
         delete("/{id}") {
             call.respondCatching(payloadName = "DeleteUser") {
                 val id = call.parameters["id"]?.toIntOrNull()

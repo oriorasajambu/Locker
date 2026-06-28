@@ -9,6 +9,14 @@ import io.ktor.server.application.log
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 
+/**
+ * Extension function on Ktor's Application to configure global status page handling.
+ *
+ * This function installs the StatusPages plugin to centrally handle exceptions
+ * and HTTP status codes. It provides specific handlers for application-defined
+ * exceptions (like {@link AppException}) and general fallbacks for unhandled
+ * exceptions and missing routes (404).
+ */
 fun Application.configureStatusPages() {
     install(StatusPages) {
         // Typed AppException handler — maps each subtype to an HTTP status

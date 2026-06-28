@@ -8,6 +8,12 @@ import io.ktor.server.application.install
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
 
+/**
+ * Extension function on Ktor's Application to configure Koin dependency injection.
+ *
+ * This function installs the Koin plugin and registers all necessary modules
+ * (database, repository, use case) to manage dependencies throughout the application.
+ */
 fun Application.configureKoin() {
     install(Koin) {
         slf4jLogger()

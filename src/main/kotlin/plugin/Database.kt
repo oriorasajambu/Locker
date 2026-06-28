@@ -10,6 +10,13 @@ import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
 
+/**
+ * Extension function on Ktor's Application to configure the database connection.
+ *
+ * This function initializes the database connection based on configuration
+ * (MySQL or SQLite) and ensures that the necessary tables (like {@link UserTable})
+ * are created on startup.
+ */
 fun Application.configureDatabase() {
     val driver = environment.config.tryGetString("database.driver") ?: "sqlite"
     val database = when (driver.lowercase()) {
@@ -29,6 +36,11 @@ fun Application.configureDatabase() {
     log.info("Database connected [$driver] and schema ensured.")
 }
 
+/**
+ * Configures and returns a {@link Database} connection using HikariCP for MySQL.
+ *
+ * @return The configured Exposed {@link Database} instance.
+ */
 private fun Application.connectMySQL(): Database {
     val config = HikariConfig().apply {
         jdbcUrl         = "jdbc:mysql://${config("database.host")}:${config("database.port")}/${config("database.name")}?useSSL=false&serverTimezone=UTC&characterEncoding=utf8"
@@ -43,6 +55,13 @@ private fun Application.connectMySQL(): Database {
     return Database.connect(HikariDataSource(config))
 }
 
+/**
+ * Configures and returns a {@link Database} connection using SQLite.
+ *
+ * It ensures the parent directory for the SQLite database file exists.
+ *
+ * @return The configured Exposed {@link Database} instance.
+ */
 private fun Application.connectSQLite(): Database {
     val path = environment.config.tryGetString("database.sqlite_path") ?: "./data/app.db"
     java.io.File(path).parentFile?.mkdirs()  // Create parent dirs if needed
@@ -52,5 +71,11 @@ private fun Application.connectSQLite(): Database {
     )
 }
 
+/**
+ * Helper function to retrieve a configuration property value.
+ *
+ * @param key The configuration key.
+ * @return The string value of the configuration property.
+ */
 private fun Application.config(key: String): String =
     environment.config.property(key).getString()
