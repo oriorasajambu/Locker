@@ -16,19 +16,10 @@ import io.ktor.server.routing.*
  */
 fun Application.configureRouting() {
     routing {
-        // DIAGNOSTIC 1: Print Ktor's internal routing tree to the console
-        println("=== KTOR ROUTING TREE START ===")
-        println(this.toString())
-        println("=== KTOR ROUTING TREE END ===")
-
         get("/") {
-            // DIAGNOSTIC 2: See if Ktor even enters this block
-            println("=== HIT ROOT ROUTE HANDLER ===")
             call.respond(HttpStatusCode.OK, "Welcome to Minion API")
         }
         get("/health") {
-            // DIAGNOSTIC 2: See if Ktor even enters this block
-            println("=== HIT HEALTH ROUTE HANDLER ===")
             call.respondText("OK")
         }
         route(AppConstants.Route.API_PREFIX) {
