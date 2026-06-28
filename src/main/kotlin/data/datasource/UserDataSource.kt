@@ -1,0 +1,120 @@
+package id.minion.data.datasource
+
+import id.minion.data.mapper.toUser
+import id.minion.data.table.UserTable
+import id.minion.domain.model.User
+import id.minion.utils.PageRequest
+import id.minion.utils.PagedResponse
+import kotlinx.coroutines.Dispatchers
+import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
+
+/**
+ * Data source for interacting with User data in the database.
+ *
+ * This class provides suspend functions to perform CRUD operations
+ * on the User entity using Exposed SQL.
+ */
+class UserDataSource {
+    /**
+     * Retrieves all users from the database, ordered by ID.
+     *
+     * @return A list of all [User] objects.
+     */
+    suspend fun findAll(): List<User> = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.selectAll().orderBy(UserTable.id).map { it.toUser() }
+    }
+
+    /**
+     * Retrieves a paginated list of users.
+     *
+     * Users are ordered by creation date in descending order.
+     *
+     * @param pageRequest Contains pagination details (limit, offset, page).
+     * @return A [PagedResponse] containing the list of users and pagination metadata.
+     */
+    suspend fun findAll(pageRequest: PageRequest): PagedResponse<User> =
+        newSuspendedTransaction(Dispatchers.IO) {
+            val total = UserTable.selectAll().count()
+            val data = UserTable.selectAll()
+                .orderBy(UserTable.createdAt, SortOrder.DESC)
+                .limit(pageRequest.limit)
+                .offset(pageRequest.offset)
+                .map { it.toUser() }
+            PagedResponse(data, pageRequest.page, pageRequest.limit, total)
+        }
+
+    /**
+     * Finds a user by their unique ID.
+     *
+     * @param id The ID of the user to find.
+     * @return The [User] object if found, or null otherwise.
+     */
+    suspend fun findById(id: Int): User? = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.selectAll()
+            .where { UserTable.id eq id }
+            .singleOrNull()
+            ?.toUser()
+    }
+
+    /**
+     * Finds a user by their email address.
+     *
+     * @param email The email address of the user to find.
+     * @return The [User] object if found, or null otherwise.
+     */
+    suspend fun findByEmail(email: String): User? = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.selectAll()
+            .where { UserTable.email eq email }
+            .singleOrNull()
+            ?.toUser()
+    }
+
+    /**
+     * Creates a new user in the database.
+     *
+     * @param user The [User] object to be created.
+     * @return The newly created [User] object, including the generated ID and creation timestamp.
+     */
+    suspend fun create(user: User): User = newSuspendedTransaction(Dispatchers.IO) {
+        val insertedId = UserTable.insert {
+            it[name] = user.name
+            it[email] = user.email
+            it[role] = user.role
+            it[createdAt] = java.time.LocalDateTime.now()
+        }[UserTable.id]
+
+        UserTable.selectAll()
+            .where { UserTable.id eq insertedId }
+            .single()
+            .toUser()
+    }
+
+    /**
+     * Updates an existing user's details.
+     *
+     * @param id The ID of the user to update.
+     * @param user The [User] object containing the updated data.
+     * @return The updated [User] object if the ID was found and updated, or null if no user was found.
+     */
+    suspend fun update(id: Int, user: User): User? = newSuspendedTransaction(Dispatchers.IO) {
+        val updated = UserTable.update({ UserTable.id eq id }) {
+            it[name] = user.name
+            it[email] = user.email
+            it[role] = user.role
+        }
+        if (updated == 0) return@newSuspendedTransaction null
+        UserTable.selectAll().where { UserTable.id eq id }.single().toUser()
+    }
+
+    /**
+     * Deletes a user by their ID.
+     *
+     * @param id The ID of the user to delete.
+     * @return True if the user was successfully deleted, false otherwise.
+     */
+    suspend fun delete(id: Int): Boolean = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.deleteWhere { UserTable.id eq id } > 0
+    }
+}

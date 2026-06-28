@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="id.minion.ServerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-06-28T17:04:57.944Z" hostname="RIO-WIRAWAN" time="0.959">
+  <properties/>
+  <testcase name="testAbsoluteBaseline" classname="id.minion.ServerTest" time="0.877"/>
+  <testcase name="testRootEndpoint" classname="id.minion.ServerTest" time="0.078"/>
+  <system-out><![CDATA[2026-06-29 00:04:58.700 [DefaultDispatcher-worker-1 @call-context#3] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-06-29 00:04:58.730 [DefaultDispatcher-worker-1 @call-context#3] INFO  io.ktor.test - Application started in 0.047 seconds.
+2026-06-29 00:04:58.733 [DefaultDispatcher-worker-2 @coroutine#5] INFO  io.ktor.test - Responding at http://localhost:80
+2026-06-29 00:04:58.734 [DefaultDispatcher-worker-2 @coroutine#5] INFO  io.ktor.test - Responding at https://localhost:443
+2026-06-29 00:04:58.828 [DefaultDispatcher-worker-2 @call-context#15] INFO  io.ktor.test - No ktor.deployment.watch patterns specified, automatic reload is not active.
+2026-06-29 00:04:58.866 [DefaultDispatcher-worker-2 @coroutine#16] INFO  [Koin] - Started 7 definitions in 5.321 ms
+=== KTOR ROUTING TREE START ===
+/
+=== KTOR ROUTING TREE END ===
+2026-06-29 00:04:58.895 [DefaultDispatcher-worker-2 @call-context#15] INFO  io.ktor.test - Application started in 0.067 seconds.
+2026-06-29 00:04:58.896 [DefaultDispatcher-worker-4 @coroutine#17] INFO  io.ktor.test - Responding at http://localhost:80
+2026-06-29 00:04:58.896 [DefaultDispatcher-worker-4 @coroutine#17] INFO  io.ktor.test - Responding at https://localhost:443
+=== HIT ROOT ROUTE HANDLER ===
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
