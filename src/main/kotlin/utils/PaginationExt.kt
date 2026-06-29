@@ -26,7 +26,7 @@ data class PageRequest(val page: Int, val limit: Int) {
          * @return A configured {@link PageRequest} instance.
          */
         fun from(pageParam: String?, limitParam: String?): PageRequest {
-            val page  = pageParam?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+            val page = pageParam?.toIntOrNull()?.coerceAtLeast(1) ?: 1
             val limit = limitParam?.toIntOrNull()
                 ?.coerceIn(1, AppConstants.Pagination.MAX_LIMIT)
                 ?: AppConstants.Pagination.DEFAULT_LIMIT

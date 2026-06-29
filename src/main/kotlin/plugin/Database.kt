@@ -9,6 +9,7 @@ import io.ktor.server.config.tryGetString
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
+import java.io.File
 
 /**
  * Extension function on Ktor's Application to configure the database connection.
@@ -20,9 +21,9 @@ import org.jetbrains.exposed.sql.transactions.transaction
 fun Application.configureDatabase() {
     val driver = environment.config.tryGetString("database.driver") ?: "sqlite"
     val database = when (driver.lowercase()) {
-        "mysql"  -> connectMySQL()
+        "mysql" -> connectMySQL()
         "sqlite" -> connectSQLite()
-        else     -> error("Unknown DB driver: $driver. Use 'mysql' or 'sqlite'.")
+        else -> error("Unknown DB driver: $driver. Use 'mysql' or 'sqlite'.")
     }
 
     // Create tables on startup (safe — Exposed skips existing tables)
@@ -36,6 +37,9 @@ fun Application.configureDatabase() {
     log.info("Database connected [$driver] and schema ensured.")
 }
 
+private const val JDBC_URL = "jdbc:mysql://$1%s:$2%s/$3%s?useSSL=false&serverTimezone=UTC&characterEncoding=utf8"
+private const val DEFAULT_POOL_SIZE = 10
+
 /**
  * Configures and returns a {@link Database} connection using HikariCP for MySQL.
  *
@@ -43,17 +47,19 @@ fun Application.configureDatabase() {
  */
 private fun Application.connectMySQL(): Database {
     val config = HikariConfig().apply {
-        jdbcUrl         = "jdbc:mysql://${config("database.host")}:${config("database.port")}/${config("database.name")}?useSSL=false&serverTimezone=UTC&characterEncoding=utf8"
+        jdbcUrl = JDBC_URL.format(config("database.host"), config("database.port"), config("database.name"))
         driverClassName = "com.mysql.cj.jdbc.Driver"
-        username        = config("database.user")
-        password        = config("database.password")
-        maximumPoolSize = environment.config.tryGetString("database.pool_size")?.toInt() ?: 10
-        isAutoCommit    = false
+        username = config("database.user")
+        password = config("database.password")
+        maximumPoolSize = environment.config.tryGetString("database.pool_size")?.toIntOrNull() ?: DEFAULT_POOL_SIZE
+        isAutoCommit = false
         transactionIsolation = "TRANSACTION_REPEATABLE_READ"
         validate()
     }
     return Database.connect(HikariDataSource(config))
 }
+
+private const val DEFAULT_PATH = "./data/app.db"
 
 /**
  * Configures and returns a {@link Database} connection using SQLite.
@@ -63,10 +69,10 @@ private fun Application.connectMySQL(): Database {
  * @return The configured Exposed {@link Database} instance.
  */
 private fun Application.connectSQLite(): Database {
-    val path = environment.config.tryGetString("database.sqlite_path") ?: "./data/app.db"
-    java.io.File(path).parentFile?.mkdirs()  // Create parent dirs if needed
+    val path = environment.config.tryGetString("database.sqlite_path") ?: DEFAULT_PATH
+    File(path).parentFile?.mkdirs()  // Create parent dirs if needed
     return Database.connect(
-        url    = "jdbc:sqlite:$path",
+        url = "jdbc:sqlite:$path",
         driver = "org.sqlite.JDBC"
     )
 }

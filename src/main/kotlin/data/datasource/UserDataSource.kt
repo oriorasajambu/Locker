@@ -9,6 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Data source for interacting with User data in the database.
@@ -82,7 +84,7 @@ class UserDataSource {
             it[name] = user.name
             it[email] = user.email
             it[role] = user.role
-            it[createdAt] = java.time.LocalDateTime.now()
+            it[createdAt] = LocalDateTime.now(ZoneOffset.UTC)
         }[UserTable.id]
 
         UserTable.selectAll()
@@ -99,12 +101,14 @@ class UserDataSource {
      * @return The updated [User] object if the ID was found and updated, or null if no user was found.
      */
     suspend fun update(id: Int, user: User): User? = newSuspendedTransaction(Dispatchers.IO) {
-        val updated = UserTable.update({ UserTable.id eq id }) {
+        val exists = UserTable.selectAll().where { UserTable.id eq id }.count() > 0
+        if (!exists) return@newSuspendedTransaction null
+
+        UserTable.update({ UserTable.id eq id }) {
             it[name] = user.name
             it[email] = user.email
             it[role] = user.role
         }
-        if (updated == 0) return@newSuspendedTransaction null
         UserTable.selectAll().where { UserTable.id eq id }.single().toUser()
     }
 

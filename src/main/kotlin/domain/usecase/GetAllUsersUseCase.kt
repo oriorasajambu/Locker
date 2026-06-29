@@ -27,5 +27,6 @@ class GetAllUsersUseCase(private val repository: UserRepository) {
      * @param limit The number of items per page.
      * @return A PagedResponse containing the list of users and pagination metadata.
      */
-    suspend operator fun invoke(page: Int, limit: Int): PagedResponse<User> = repository.findAll(PageRequest(page, limit))
+    suspend operator fun invoke(page: Int, limit: Int): PagedResponse<User> =
+        repository.findAll(PageRequest(page, limit))
 }

@@ -1,5 +1,6 @@
 package id.minion.domain.usecase
 
+import id.minion.constant.AppConstants
 import id.minion.domain.model.User
 import id.minion.domain.repository.UserRepository
 import id.minion.exception.AppException
@@ -22,8 +23,11 @@ class CreateUserUseCase(private val repository: UserRepository) {
      * @throws AppException.Conflict if a user with the same email already exists.
      */
     suspend operator fun invoke(user: User): User {
-        repository.findByEmail(user.email)
-            ?.let { throw AppException.Conflict("Email '${user.email}' already in use") }
+        repository.findByEmail(user.email)?.let {
+            throw AppException.Conflict(
+                AppConstants.Message.EMAIL_IN_USED.format(user.email)
+            )
+        }
         return repository.create(user)
     }
 }

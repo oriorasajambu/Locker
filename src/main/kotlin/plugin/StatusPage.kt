@@ -1,5 +1,6 @@
 package id.minion.plugin
 
+import id.minion.constant.AppConstants
 import id.minion.exception.AppException
 import id.minion.utils.ApiResponse
 import io.ktor.http.HttpStatusCode
@@ -22,33 +23,33 @@ fun Application.configureStatusPages() {
         // Typed AppException handler — maps each subtype to an HTTP status
         exception<AppException> { call, cause ->
             val status = when (cause) {
-                is AppException.NotFound            -> HttpStatusCode.NotFound
-                is AppException.BadRequest          -> HttpStatusCode.BadRequest
-                is AppException.Conflict            -> HttpStatusCode.Conflict
-                is AppException.Unauthorized        -> HttpStatusCode.Unauthorized
-                is AppException.Forbidden           -> HttpStatusCode.Forbidden
+                is AppException.NotFound -> HttpStatusCode.NotFound
+                is AppException.BadRequest -> HttpStatusCode.BadRequest
+                is AppException.Conflict -> HttpStatusCode.Conflict
+                is AppException.Unauthorized -> HttpStatusCode.Unauthorized
+                is AppException.Forbidden -> HttpStatusCode.Forbidden
                 is AppException.UnprocessableEntity -> HttpStatusCode.UnprocessableEntity
-                is AppException.Internal            -> HttpStatusCode.InternalServerError
+                is AppException.Internal -> HttpStatusCode.InternalServerError
             }
-            call.respond(status, ApiResponse.error(cause.message ?: "An error occurred"))
+            call.respond(status, ApiResponse.error(cause.message ?: AppConstants.Message.ERROR_OCCURRED))
         }
 
         // Fallback — catches anything not already handled
         exception<Throwable> { call, cause ->
-            call.application.log.error("Unhandled exception [${cause::class.simpleName}]", cause)
+            call.application.log.error(AppConstants.Message.UNHANDLED_EXCEPTION.format(cause::class.simpleName), cause)
             call.respond(
                 HttpStatusCode.InternalServerError,
-                ApiResponse.error("Internal server error")
+                ApiResponse.error(AppConstants.Message.INTERNAL_SERVER_ERROR)
             )
         }
 
         // Handle 404 for routes that don't exist (no matching handler)
         status(HttpStatusCode.NotFound) { call, _ ->
-            call.respond(HttpStatusCode.NotFound, ApiResponse.error("Endpoint not found"))
+            call.respond(HttpStatusCode.NotFound, ApiResponse.error(AppConstants.Message.ENDPOINT_NOT_FOUND))
         }
 
         status(HttpStatusCode.MethodNotAllowed) { call, _ ->
-            call.respond(HttpStatusCode.MethodNotAllowed, ApiResponse.error("Method not allowed"))
+            call.respond(HttpStatusCode.MethodNotAllowed, ApiResponse.error(AppConstants.Message.METHOD_NOT_ALLOWED))
         }
     }
 }

@@ -1,5 +1,7 @@
 package id.minion.data.dto
 
+import id.minion.constant.AppConstants
+import id.minion.data.table.UserColumn
 import id.minion.domain.model.User
 import id.minion.domain.model.UserRole
 import id.minion.exception.AppException
@@ -22,7 +24,7 @@ import kotlinx.serialization.Serializable
 data class UpdateUserRequest(
     val name: String,
     val email: String,
-    val role: String = "USER"
+    val role: String = UserRole.USER.name
 ) : Validatable {
 
     /**
@@ -32,12 +34,26 @@ data class UpdateUserRequest(
      * and ensuring the role is a valid-predefined role.
      */
     override fun Validator.rules() {
-        rule("name", name.isNotBlank()) { "cannot be blank" }
-        rule("name", name.length <= 50) { "cannot exceed 50 characters" }
-        rule("email", email.isValidEmail()) { "must be a valid email address" }
-        rule("email", email.length <= 255) { "cannot exceed 255 characters" }
-        rule("role", role.isNotBlank()) { "cannot be blank" }
-        rule("role", role in UserRole.entries.map { it.name }) { "must be admin or user" }
+        rule(UserColumn.NAME, name.isNotBlank()) {
+            AppConstants.Message.BLANK_MESSAGE
+        }
+        rule(UserColumn.NAME, name.length <= UserColumn.MAX_NAME_LENGTH) {
+            AppConstants.Message.EXCEED_CHAR_MESSAGE.format(UserColumn.MAX_NAME_LENGTH)
+        }
+        rule(UserColumn.EMAIL, email.isValidEmail()) {
+            AppConstants.Message.NOT_VALID_EMAIL_MESSAGE
+        }
+        rule(UserColumn.EMAIL, email.length <= UserColumn.MAX_EMAIL_LENGTH) {
+            AppConstants.Message.EXCEED_CHAR_MESSAGE.format(UserColumn.MAX_EMAIL_LENGTH)
+        }
+        rule(UserColumn.ROLE, role.isNotBlank()) {
+            AppConstants.Message.BLANK_MESSAGE
+        }
+        rule(UserColumn.ROLE, role.uppercase() in UserRole.entries.map { it.name }) {
+            AppConstants.Message.MUST_BE_ONE_OF_MESSAGE.format(
+                UserRole.entries.joinToString(", ") { it.name.lowercase() }
+            )
+        }
     }
 
     /**
@@ -54,7 +70,9 @@ data class UpdateUserRequest(
         id = id,
         name = name.trim(),
         email = email.trim().lowercase(),
-        role = runCatching { UserRole.valueOf(role.uppercase()) }
-            .getOrElse { throw AppException.BadRequest("Invalid role: $role") }
+        role = UserRole.entries.find { it.name == role.uppercase() }
+            ?: throw AppException.BadRequest(
+                AppConstants.Message.INVALID_ROLE_MESSAGE.format(role)
+            )
     )
 }

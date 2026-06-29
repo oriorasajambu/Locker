@@ -1,5 +1,7 @@
 package id.minion.exception
 
+import id.minion.constant.AppConstants
+
 /**
  * Base sealed class for all application-specific exceptions.
  *
@@ -33,13 +35,13 @@ sealed class AppException(message: String) : RuntimeException(message) {
      * Represents a 401 Unauthorized error.
      * Thrown when authentication credentials are missing or invalid.
      */
-    class Unauthorized(message: String = "Unauthorized") : AppException(message)
+    class Unauthorized(message: String = AppConstants.Message.UNAUTHORIZED) : AppException(message)
 
     /**
      * Represents a 403 Forbidden error.
      * Thrown when the user is authenticated but does not have permission to perform the action.
      */
-    class Forbidden(message: String = "Forbidden") : AppException(message)
+    class Forbidden(message: String = AppConstants.Message.FORBIDDEN) : AppException(message)
 
     /**
      * Represents a 422 Unprocessable Entity error.
@@ -52,5 +54,5 @@ sealed class AppException(message: String) : RuntimeException(message) {
      * Represents a 500 Internal Server Error.
      * Used for unexpected server-side failures.
      */
-    class Internal(message: String = "Internal server error") : AppException(message)
+    class Internal(message: String = AppConstants.Message.INTERNAL_SERVER_ERROR) : AppException(message)
 }

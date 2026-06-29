@@ -1,5 +1,6 @@
 package id.minion.presentation.routes
 
+import id.minion.constant.AppConstants
 import id.minion.data.dto.CreateUserRequest
 import id.minion.data.dto.UpdateUserRequest
 import id.minion.data.dto.toResponse
@@ -11,6 +12,14 @@ import id.minion.utils.validation.validate
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
+
+private const val ID = "id"
+private const val GET_ALL_USERS = "GetAllUsers"
+private const val GET_USERS_PAGED = "GetUsersPaged"
+private const val GET_USER_BY_ID = "GetUserById"
+private const val CREATE_USER = "CreateUser"
+private const val UPDATE_USER = "UpdateUser"
+private const val DELETE_USER = "DeleteUser"
 
 /**
  * Defines the routing logic for user-related API endpoints.
@@ -38,7 +47,7 @@ fun Route.userRoutes() {
          * @return A list of all users in response format.
          */
         get {
-            call.respondCatching(payloadName = "GetAllUsers") {
+            call.respondCatching(payloadName = GET_ALL_USERS) {
                 getAllUsers().map { it.toResponse() }
             }
         }
@@ -51,9 +60,11 @@ fun Route.userRoutes() {
          * @return A PagedResponse containing the list of users and pagination metadata.
          */
         get("/paged") {
-            call.respondCatching(payloadName = "GetUsersPaged") {
-                val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 1
-                val limit = call.request.queryParameters["limit"]?.toIntOrNull() ?: 20
+            call.respondCatching(payloadName = GET_USERS_PAGED) {
+                val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
+                    ?: AppConstants.Pagination.DEFAULT_PAGE
+                val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
+                    ?: AppConstants.Pagination.DEFAULT_LIMIT
                 getAllUsers(page, limit)
             }
         }
@@ -67,9 +78,9 @@ fun Route.userRoutes() {
          * @throws AppException.BadRequest if the ID is not a valid integer.
          */
         get("/{id}") {
-            call.respondCatching(payloadName = "GetUserById") {
-                val id = call.parameters["id"]?.toIntOrNull()
-                    ?: throw AppException.BadRequest("'id' must be an integer")
+            call.respondCatching(payloadName = GET_USER_BY_ID) {
+                val id = call.parameters[ID]?.toIntOrNull()
+                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                 getUserById(id).toResponse()
             }
         }
@@ -85,7 +96,7 @@ fun Route.userRoutes() {
          */
         post {
             call.respondCatching(
-                payloadName = "CreateUser",
+                payloadName = CREATE_USER,
                 successStatus = HttpStatusCode.Created
             ) {
                 val request = call.receive<CreateUserRequest>()
@@ -105,9 +116,9 @@ fun Route.userRoutes() {
          * @throws AppException.BadRequest if the ID or request payload is invalid.
          */
         put("/{id}") {
-            call.respondCatching(payloadName = "UpdateUser") {
-                val id = call.parameters["id"]?.toIntOrNull()
-                    ?: throw AppException.BadRequest("'id' must be an integer")
+            call.respondCatching(payloadName = UPDATE_USER) {
+                val id = call.parameters[ID]?.toIntOrNull()
+                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                 val request = call.receive<UpdateUserRequest>()
                 request.validate()
                 updateUser(id, request.toDomain(id)).toResponse()
@@ -124,9 +135,9 @@ fun Route.userRoutes() {
          * @throws AppException.BadRequest if the ID is not a valid integer.
          */
         delete("/{id}") {
-            call.respondCatching(payloadName = "DeleteUser") {
-                val id = call.parameters["id"]?.toIntOrNull()
-                    ?: throw AppException.BadRequest("'id' must be an integer")
+            call.respondCatching(payloadName = DELETE_USER) {
+                val id = call.parameters[ID]?.toIntOrNull()
+                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                 deleteUser(id)
                 null                             // 200 OK with data: null
             }

@@ -19,9 +19,9 @@ fun Application.configureCallLogging() {
     install(CallLogging) {
         level = Level.INFO
         format { call ->
-            val method  = call.request.httpMethod.value
-            val path    = call.request.path()
-            val status  = call.response.status()
+            val method = call.request.httpMethod.value
+            val path = call.request.path()
+            val status = call.response.status()
             "$method $path → $status"
         }
     }
