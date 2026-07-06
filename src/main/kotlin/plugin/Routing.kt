@@ -1,6 +1,7 @@
 package id.minion.plugin
 
 import id.minion.constant.AppConstants
+import id.minion.presentation.routes.userLogRoutes
 import id.minion.presentation.routes.userRoutes
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -23,6 +24,7 @@ fun Application.configureRouting() {
         }
         route(AppConstants.Route.API_PREFIX) {
             userRoutes()
+            userLogRoutes()
         }
     }
 }

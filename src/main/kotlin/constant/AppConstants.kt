@@ -31,10 +31,11 @@ object AppConstants {
         const val INVALID_ROLE_MESSAGE = "Invalid role: %s"
         const val MUST_BE_INTEGER = "'%s' must be an integer"
         const val EMAIL_IN_USED = "Email '%s' already in use"
-        const val USER_NOT_FOUND = "User '%s' not found"
+        const val INVALID_USER_ID_MESSAGE = "Invalid user ID"
         const val ERROR_OCCURRED = "An error occurred"
         const val UNHANDLED_EXCEPTION = "Unhandled exception [%s]"
         const val ENDPOINT_NOT_FOUND = "Endpoint not found"
         const val METHOD_NOT_ALLOWED = "Method not allowed"
+        const val USER_NOT_FOUND = "User not found"
     }
 }

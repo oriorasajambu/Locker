@@ -79,11 +79,12 @@ The application uses `application.yaml` for configuration. You can override data
 
 To build or run the project, use one of the following Gradle tasks:
 
-| Task | Description |
-| :--- | :--- |
-| `./gradlew test` | Run all unit and integration tests. |
+| Task              | Description                                |
+|:------------------|:-------------------------------------------|
+| `./gradlew clean` | Clean the project.                         |
+| `./gradlew test`  | Run all unit and integration tests.        |
 | `./gradlew build` | Compile and package the project artifacts. |
-| `./gradlew run` | Run the server application. |
+| `./gradlew run`   | Run the server application.                |
 
 If the server starts successfully, you'll see the following output:
 

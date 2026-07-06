@@ -37,7 +37,7 @@ fun Application.configureDatabase() {
     log.info("Database connected [$driver] and schema ensured.")
 }
 
-private const val JDBC_URL = "jdbc:mysql://$1%s:$2%s/$3%s?useSSL=false&serverTimezone=UTC&characterEncoding=utf8"
+private const val JDBC_URL = "jdbc:mysql://%s:%s/%s?useSSL=false&serverTimezone=UTC&characterEncoding=utf8"
 private const val DEFAULT_POOL_SIZE = 10
 
 /**
