@@ -6,6 +6,7 @@ import org.koin.dsl.module
 val useCaseModule = module {
     factory { SignUpUseCase(repository = get(), passwordHasher = get()) }
     factory { LoginUseCase(repository = get(), passwordHasher = get()) }
+    factory { LogoutUseCase(repository = get()) }
 
     factory { GetAllUsersUseCase(repository = get()) }
     factory { GetUserByIdUseCase(repository = get()) }

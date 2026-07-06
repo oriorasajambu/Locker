@@ -2,7 +2,6 @@ package id.minion.data.dto
 
 import id.minion.constant.AppConstants
 import id.minion.data.table.UserColumn
-import id.minion.domain.model.UserRole
 import id.minion.utils.isValidEmail
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator

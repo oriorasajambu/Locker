@@ -15,6 +15,7 @@ class JwtService(val config: JwtConfig) {
         .build()
 
     fun generateToken(user: User): String = JWT.create()
+        .withJWTId(UUID.randomUUID().toString())
         .withIssuer(config.issuer)
         .withAudience(config.audience)
         .withClaim("userId", user.id)

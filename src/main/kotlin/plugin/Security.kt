@@ -1,5 +1,6 @@
 package id.minion.plugin
 
+import id.minion.domain.repository.TokenBlacklistRepository
 import id.minion.security.JwtService
 import id.minion.utils.ApiResponse
 import io.ktor.http.*
@@ -11,6 +12,7 @@ import org.koin.ktor.ext.inject
 
 fun Application.configureSecurity() {
     val jwtService: JwtService by inject()
+    val tokenBlacklistRepository: TokenBlacklistRepository by inject()
 
     install(Authentication) {
         jwt("auth-jwt") {
@@ -18,14 +20,15 @@ fun Application.configureSecurity() {
             verifier(jwtService.verifier)
 
             validate { credential ->
-                val userId = credential.payload.getClaim("userId").asInt()
-                if (userId != null) JWTPrincipal(credential.payload) else null
+                val jti = credential.payload.id ?: return@validate null
+                if (tokenBlacklistRepository.isRevoked(jti)) return@validate null
+                JWTPrincipal(credential.payload)
             }
 
             challenge { _, _ ->
                 call.respond(
                     HttpStatusCode.Unauthorized,
-                    ApiResponse.error("Token is missing, invalid, or expired")
+                    ApiResponse.error("Token is missing, invalid, expired, or has been logged out")
                 )
             }
         }
