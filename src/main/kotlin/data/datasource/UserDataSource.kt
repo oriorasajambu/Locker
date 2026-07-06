@@ -81,16 +81,15 @@ class UserDataSource {
      */
     suspend fun create(user: User): User = newSuspendedTransaction(Dispatchers.IO) {
         val insertedId = UserTable.insert {
-            it[name] = user.name
-            it[email] = user.email
-            it[role] = user.role
-            it[createdAt] = LocalDateTime.now(ZoneOffset.UTC)
+            it[name]         = user.name
+            it[email]        = user.email
+            it[passwordHash] = user.passwordHash
+            it[role]         = user.role
+            it[isActive]     = true
+            it[createdAt]    = LocalDateTime.now(ZoneOffset.UTC)
         }[UserTable.id]
 
-        UserTable.selectAll()
-            .where { UserTable.id eq insertedId }
-            .single()
-            .toUser()
+        UserTable.selectAll().where { UserTable.id eq insertedId }.single().toUser()
     }
 
     /**

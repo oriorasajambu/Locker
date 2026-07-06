@@ -24,7 +24,7 @@ import kotlinx.serialization.Serializable
 data class UpdateUserRequest(
     val name: String,
     val email: String,
-    val role: String = UserRole.USER.name
+    val password: String,
 ) : Validatable {
 
     /**
@@ -46,33 +46,11 @@ data class UpdateUserRequest(
         rule(UserColumn.EMAIL, email.length <= UserColumn.MAX_EMAIL_LENGTH) {
             AppConstants.Message.EXCEED_CHAR_MESSAGE.format(UserColumn.MAX_EMAIL_LENGTH)
         }
-        rule(UserColumn.ROLE, role.isNotBlank()) {
+        rule(UserColumn.PASSWORD, password.isNotBlank()) {
             AppConstants.Message.BLANK_MESSAGE
         }
-        rule(UserColumn.ROLE, role.uppercase() in UserRole.entries.map { it.name }) {
-            AppConstants.Message.MUST_BE_ONE_OF_MESSAGE.format(
-                UserRole.entries.joinToString(", ") { it.name.lowercase() }
-            )
+        rule(UserColumn.PASSWORD, password.length >= 8) {
+            AppConstants.Message.MINIMUM_CHAR_MESSAGE.format(8)
         }
     }
-
-    /**
-     * Converts the DTO data into the domain model [User], setting the provided ID.
-     *
-     * Performs trimming and lowercasing on name and email, and validates the role
-     * against known [UserRole] values.
-     *
-     * @param id The unique ID of the user being updated.
-     * @return The fully constructed [User] domain object.
-     * @throws AppException If the provided role string is invalid.
-     */
-    fun toDomain(id: Int) = User(
-        id = id,
-        name = name.trim(),
-        email = email.trim().lowercase(),
-        role = UserRole.entries.find { it.name == role.uppercase() }
-            ?: throw AppException.BadRequest(
-                AppConstants.Message.INVALID_ROLE_MESSAGE.format(role)
-            )
-    )
 }

@@ -26,6 +26,7 @@ object AppConstants {
         const val INTERNAL_SERVER_ERROR = "Internal server error"
         const val BLANK_MESSAGE = "cannot be blank"
         const val EXCEED_CHAR_MESSAGE = "cannot exceed %d characters"
+        const val MINIMUM_CHAR_MESSAGE = "must be minimum of %d characters"
         const val NOT_VALID_EMAIL_MESSAGE = "must be a valid email address"
         const val MUST_BE_ONE_OF_MESSAGE = "must be one of: %s"
         const val INVALID_ROLE_MESSAGE = "Invalid role: %s"

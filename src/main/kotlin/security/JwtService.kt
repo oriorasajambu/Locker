@@ -1,0 +1,25 @@
+package id.minion.security
+
+import com.auth0.jwt.JWT
+import com.auth0.jwt.JWTVerifier
+import com.auth0.jwt.algorithms.Algorithm
+import id.minion.domain.model.User
+import java.util.*
+
+/** Generates and verifies JWT access tokens for authenticated users. */
+class JwtService(val config: JwtConfig) {
+
+    val verifier: JWTVerifier = JWT.require(Algorithm.HMAC256(config.secret))
+        .withIssuer(config.issuer)
+        .withAudience(config.audience)
+        .build()
+
+    fun generateToken(user: User): String = JWT.create()
+        .withIssuer(config.issuer)
+        .withAudience(config.audience)
+        .withClaim("userId", user.id)
+        .withClaim("email", user.email)
+        .withClaim("role", user.role.name)
+        .withExpiresAt(Date(System.currentTimeMillis() + config.expiresInMs))
+        .sign(Algorithm.HMAC256(config.secret))
+}

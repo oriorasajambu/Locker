@@ -20,6 +20,7 @@ data class UserResponse(
     val name: String,
     val email: String,
     val role: String,
+    val isActive: Boolean,
     val createdAt: Long
 )
 
@@ -35,5 +36,6 @@ fun User.toResponse() = UserResponse(
     name = name,
     email = email,
     role = role.name,
+    isActive  = isActive,
     createdAt = createdAt
 )

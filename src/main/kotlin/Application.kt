@@ -5,6 +5,7 @@ import id.minion.plugin.configureCallLogging
 import id.minion.plugin.configureDatabase
 import id.minion.plugin.configureKoin
 import id.minion.plugin.configureRouting
+import id.minion.plugin.configureSecurity
 import id.minion.plugin.configureSerialization
 import id.minion.plugin.configureStatusPages
 import io.ktor.server.application.Application
@@ -33,6 +34,7 @@ fun Application.module() {
     configureKoin()           // Must be first — other plugins may depend on DI
     configureDatabase()       // Schema creation needs repos from Koin
     configureSerialization()
+    configureSecurity()
     configureStatusPages()
     configureCORS()
     configureCallLogging()

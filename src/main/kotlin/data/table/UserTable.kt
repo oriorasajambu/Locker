@@ -28,6 +28,7 @@ object UserTable : Table(UserColumn.USERS) {
     val id = integer(UserColumn.ID).autoIncrement()
     val name = varchar(UserColumn.NAME, UserColumn.MAX_NAME_LENGTH)
     val email = varchar(UserColumn.EMAIL, UserColumn.MAX_EMAIL_LENGTH).uniqueIndex()
+    val passwordHash = varchar(UserColumn.PASSWORD_HASH, UserColumn.MAX_PASSWORD_HASH_LENGTH)
     val role = enumerationByName(UserColumn.ROLE, UserColumn.MAX_ROLE_LENGTH, UserRole::class)
     val isActive = bool(UserColumn.IS_ACTIVE).default(true)
     val createdAt = datetime(UserColumn.CREATED_AT)

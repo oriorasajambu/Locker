@@ -1,7 +1,6 @@
 package id.minion.presentation.routes
 
 import id.minion.constant.AppConstants
-import id.minion.data.dto.CreateUserRequest
 import id.minion.data.dto.UpdateUserRequest
 import id.minion.data.dto.toResponse
 import id.minion.domain.usecase.*
@@ -9,7 +8,7 @@ import id.minion.exception.AppException
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
 import id.minion.utils.validation.validate
-import io.ktor.http.HttpStatusCode
+import io.ktor.server.auth.authenticate
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
@@ -33,113 +32,93 @@ fun Route.userRoutes() {
     // Resolve at route-setup time — once per server start, not per request
     val getAllUsers = inject<GetAllUsersUseCase>()
     val getUserById = inject<GetUserByIdUseCase>()
-    val createUser = inject<CreateUserUseCase>()
     val updateUser = inject<UpdateUserUseCase>()
     val deleteUser = inject<DeleteUserUseCase>()
 
-    route("/users") {
-
-        /**
-         * Handles GET requests to retrieve all users.
-         *
-         * Endpoint: `/api/v1/users`
-         *
-         * @return A list of all users in response format.
-         */
-        get {
-            call.respondCatching(payloadName = GET_ALL_USERS) {
-                getAllUsers().map { it.toResponse() }
+    authenticate("auth-jwt") {
+        route("/users") {
+            /**
+             * Handles GET requests to retrieve all users.
+             *
+             * Endpoint: `/api/v1/users`
+             *
+             * @return A list of all users in response format.
+             */
+            get {
+                call.respondCatching(payloadName = GET_ALL_USERS) {
+                    getAllUsers().map { it.toResponse() }
+                }
             }
-        }
 
-        /**
-         * Handles GET requests to retrieve a paginated list of users.
-         *
-         * Endpoint: `/api/v1/users/paged?page={page}&limit={limit}`
-         *
-         * @return A PagedResponse containing the list of users and pagination metadata.
-         */
-        get("/paged") {
-            call.respondCatching(payloadName = GET_USERS_PAGED) {
-                val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
-                    ?: AppConstants.Pagination.DEFAULT_PAGE
-                val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
-                    ?: AppConstants.Pagination.DEFAULT_LIMIT
-                getAllUsers(page, limit)
+            /**
+             * Handles GET requests to retrieve a paginated list of users.
+             *
+             * Endpoint: `/api/v1/users/paged?page={page}&limit={limit}`
+             *
+             * @return A PagedResponse containing the list of users and pagination metadata.
+             */
+            get("/paged") {
+                call.respondCatching(payloadName = GET_USERS_PAGED) {
+                    val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
+                        ?: AppConstants.Pagination.DEFAULT_PAGE
+                    val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
+                        ?: AppConstants.Pagination.DEFAULT_LIMIT
+                    getAllUsers(page, limit)
+                }
             }
-        }
 
-        /**
-         * Handles GET requests to retrieve a single user by ID.
-         *
-         * Endpoint: `/api/v1/users/{id}`
-         *
-         * @return The requested user in response format.
-         * @throws AppException.BadRequest if the ID is not a valid integer.
-         */
-        get("/{id}") {
-            call.respondCatching(payloadName = GET_USER_BY_ID) {
-                val id = call.parameters[ID]?.toIntOrNull()
-                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                getUserById(id).toResponse()
+            /**
+             * Handles GET requests to retrieve a single user by ID.
+             *
+             * Endpoint: `/api/v1/users/{id}`
+             *
+             * @return The requested user in response format.
+             * @throws AppException.BadRequest if the ID is not a valid integer.
+             */
+            get("/{id}") {
+                call.respondCatching(payloadName = GET_USER_BY_ID) {
+                    val id = call.parameters[ID]?.toIntOrNull()
+                        ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
+                    getUserById(id).toResponse()
+                }
             }
-        }
 
-        /**
-         * Handles POST requests to create a new user.
-         *
-         * Endpoint: `/api/v1/users`
-         *
-         * @param request The user data to be created.
-         * @return The newly created user in response format, with HTTP 201 Created status.
-         * @throws AppException.BadRequest if the request payload is invalid.
-         */
-        post {
-            call.respondCatching(
-                payloadName = CREATE_USER,
-                successStatus = HttpStatusCode.Created
-            ) {
-                val request = call.receive<CreateUserRequest>()
-                request.validate()
-                createUser(request.toDomain()).toResponse()
+            /**
+             * Handles PUT requests to update an existing user.
+             *
+             * Endpoint: `/api/v1/users/{id}`
+             *
+             * @param id The ID of the user to update.
+             * @param request The user data containing the updated information.
+             * @return The updated user in response format.
+             * @throws AppException.BadRequest if the ID or request payload is invalid.
+             */
+            put("/{id}") {
+                call.respondCatching(payloadName = UPDATE_USER) {
+                    val id = call.parameters[ID]?.toIntOrNull()
+                        ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
+                    val request = call.receive<UpdateUserRequest>()
+                    request.validate()
+                    updateUser(id, request.name, request.email, request.password).toResponse()
+                }
             }
-        }
 
-        /**
-         * Handles PUT requests to update an existing user.
-         *
-         * Endpoint: `/api/v1/users/{id}`
-         *
-         * @param id The ID of the user to update.
-         * @param request The user data containing the updated information.
-         * @return The updated user in response format.
-         * @throws AppException.BadRequest if the ID or request payload is invalid.
-         */
-        put("/{id}") {
-            call.respondCatching(payloadName = UPDATE_USER) {
-                val id = call.parameters[ID]?.toIntOrNull()
-                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                val request = call.receive<UpdateUserRequest>()
-                request.validate()
-                updateUser(id, request.toDomain(id)).toResponse()
-            }
-        }
-
-        /**
-         * Handles DELETE requests to remove a user by ID.
-         *
-         * Endpoint: `/api/v1/users/{id}`
-         *
-         * @param id The ID of the user to delete.
-         * @return A successful response (HTTP 200 OK) with no content.
-         * @throws AppException.BadRequest if the ID is not a valid integer.
-         */
-        delete("/{id}") {
-            call.respondCatching(payloadName = DELETE_USER) {
-                val id = call.parameters[ID]?.toIntOrNull()
-                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                deleteUser(id)
-                null                             // 200 OK with data: null
+            /**
+             * Handles DELETE requests to remove a user by ID.
+             *
+             * Endpoint: `/api/v1/users/{id}`
+             *
+             * @param id The ID of the user to delete.
+             * @return A successful response (HTTP 200 OK) with no content.
+             * @throws AppException.BadRequest if the ID is not a valid integer.
+             */
+            delete("/{id}") {
+                call.respondCatching(payloadName = DELETE_USER) {
+                    val id = call.parameters[ID]?.toIntOrNull()
+                        ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
+                    deleteUser(id)
+                    null                             // 200 OK with data: null
+                }
             }
         }
     }

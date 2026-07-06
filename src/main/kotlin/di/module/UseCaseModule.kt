@@ -4,10 +4,12 @@ import id.minion.domain.usecase.*
 import org.koin.dsl.module
 
 val useCaseModule = module {
+    factory { SignUpUseCase(repository = get(), passwordHasher = get()) }
+    factory { LoginUseCase(repository = get(), passwordHasher = get()) }
+
     factory { GetAllUsersUseCase(repository = get()) }
     factory { GetUserByIdUseCase(repository = get()) }
-    factory { CreateUserUseCase(repository = get()) }
-    factory { UpdateUserUseCase(repository = get()) }
+    factory { UpdateUserUseCase(repository = get(), passwordHasher = get()) }
     factory { DeleteUserUseCase(repository = get()) }
 
     factory { GetAllUserLogUseCase(repository = get()) }

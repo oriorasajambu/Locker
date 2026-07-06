@@ -2,6 +2,7 @@ package id.minion.plugin
 
 import id.minion.di.module.databaseModule
 import id.minion.di.module.repositoryModule
+import id.minion.di.module.securityModule
 import id.minion.di.module.useCaseModule
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -20,7 +21,8 @@ fun Application.configureKoin() {
         modules(
             databaseModule,
             repositoryModule,
-            useCaseModule
+            useCaseModule,
+            securityModule(environment.config)
         )
     }
 }

@@ -54,6 +54,9 @@ dependencies {
     // Logging
     implementation(libs.logback.classic)
 
+    implementation(libs.java.jwt)
+    implementation(libs.jbcrypt)
+
     // Testing
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.koin.test)

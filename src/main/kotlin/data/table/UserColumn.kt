@@ -5,6 +5,9 @@ object UserColumn {
     const val ID = "id"
     const val NAME = "name"
     const val EMAIL = "email"
+    const val PASSWORD = "password"
+    const val PASSWORD_HASH = "password_hash"
+    const val MAX_PASSWORD_HASH_LENGTH  = 255
     const val ROLE = "role"
     const val IS_ACTIVE = "is_active"
     const val CREATED_AT = "created_at"

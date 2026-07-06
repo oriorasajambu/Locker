@@ -4,13 +4,17 @@ import id.minion.constant.AppConstants
 import id.minion.domain.model.User
 import id.minion.domain.repository.UserRepository
 import id.minion.exception.AppException
+import id.minion.security.PasswordHasher
 
 /**
  * Use case responsible for updating an existing user.
  *
  * @property repository The UserRepository used to interact with the data layer.
  */
-class UpdateUserUseCase(private val repository: UserRepository) {
+class UpdateUserUseCase(
+    private val repository: UserRepository,
+    private val passwordHasher: PasswordHasher
+) {
     /**
      * Updates the details of an existing user.
      *
@@ -19,6 +23,12 @@ class UpdateUserUseCase(private val repository: UserRepository) {
      * @return The updated User object.
      * @throws AppException.NotFound if no user with the given ID is found.
      */
-    suspend operator fun invoke(id: Int, user: User): User =
-        repository.update(id, user) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+    suspend operator fun invoke(id: Int, name: String, email: String, rawPassword: String): User {
+        return repository.update(id, User(
+            name = name.trim(),
+            email = email.trim().lowercase(),
+            passwordHash = passwordHasher.hash(rawPassword)
+        )) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+    }
+
 }

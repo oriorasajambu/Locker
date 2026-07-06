@@ -10,6 +10,7 @@ import id.minion.utils.inject
 import id.minion.utils.respondCatching
 import id.minion.utils.validation.validate
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.auth.authenticate
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
@@ -44,9 +45,11 @@ fun Route.userLogRoutes() {
          *
          * @return A list of all user logs in response format.
          */
-        get {
-            call.respondCatching(payloadName = GET_ALL_USER_LOGS) {
-                getAllUserLogs().map { it.toResponse() }
+        authenticate("auth-jwt") {
+            get {
+                call.respondCatching(payloadName = GET_ALL_USER_LOGS) {
+                    getAllUserLogs().map { it.toResponse() }
+                }
             }
         }
 
@@ -57,13 +60,15 @@ fun Route.userLogRoutes() {
          *
          * @return A PagedResponse containing the list of user logs and pagination metadata.
          */
-        get("/paged") {
-            call.respondCatching(payloadName = GET_USER_LOGS_PAGED) {
-                val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
-                    ?: AppConstants.Pagination.DEFAULT_PAGE
-                val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
-                    ?: AppConstants.Pagination.DEFAULT_LIMIT
-                getAllUserLogs(PageRequest(page, limit))
+        authenticate("auth-jwt") {
+            get("/paged") {
+                call.respondCatching(payloadName = GET_USER_LOGS_PAGED) {
+                    val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
+                        ?: AppConstants.Pagination.DEFAULT_PAGE
+                    val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
+                        ?: AppConstants.Pagination.DEFAULT_LIMIT
+                    getAllUserLogs(PageRequest(page, limit))
+                }
             }
         }
 
@@ -75,11 +80,13 @@ fun Route.userLogRoutes() {
          * @return The requested user log in response format.
          * @throws AppException.BadRequest if the ID is not a valid integer.
          */
-        get("/{id}") {
-            call.respondCatching(payloadName = GET_USER_LOG_BY_ID) {
-                val id = call.parameters[ID]?.toIntOrNull()
-                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                getUserLogById(id).toResponse()
+        authenticate("auth-jwt") {
+            get("/{id}") {
+                call.respondCatching(payloadName = GET_USER_LOG_BY_ID) {
+                    val id = call.parameters[ID]?.toIntOrNull()
+                        ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
+                    getUserLogById(id).toResponse()
+                }
             }
         }
 
@@ -92,15 +99,17 @@ fun Route.userLogRoutes() {
          * @return The newly created user log in response format, with HTTP 201 Created status.
          * @throws AppException.BadRequest if the request payload is invalid.
          */
-        post {
-            call.respondCatching(
-                payloadName = CREATE_USER_LOG,
-                successStatus = HttpStatusCode.Created
-            ) {
-                // Assuming a dedicated DTO for UserLog creation exists, similar to CreateUserRequest
-                val request = call.receive<CreateUserLogRequest>() 
-                request.validate()
-                createUserLog(request.toDomain()).toResponse()
+        authenticate("auth-jwt") {
+            post {
+                call.respondCatching(
+                    payloadName = CREATE_USER_LOG,
+                    successStatus = HttpStatusCode.Created
+                ) {
+                    // Assuming a dedicated DTO for UserLog creation exists, similar to CreateUserRequest
+                    val request = call.receive<CreateUserLogRequest>()
+                    request.validate()
+                    createUserLog(request.toDomain()).toResponse()
+                }
             }
         }
 
@@ -113,12 +122,14 @@ fun Route.userLogRoutes() {
          * @return A successful response (HTTP 200 OK) with no content.
          * @throws AppException.BadRequest if the ID is not a valid integer.
          */
-        delete("/{id}") {
-            call.respondCatching(payloadName = DELETE_USER_LOG) {
-                val id = call.parameters[ID]?.toIntOrNull()
-                    ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                deleteUserLog(id)
-                null                             // 200 OK with data: null
+        authenticate("auth-jwt") {
+            delete("/{id}") {
+                call.respondCatching(payloadName = DELETE_USER_LOG) {
+                    val id = call.parameters[ID]?.toIntOrNull()
+                        ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
+                    deleteUserLog(id)
+                    null                             // 200 OK with data: null
+                }
             }
         }
     }

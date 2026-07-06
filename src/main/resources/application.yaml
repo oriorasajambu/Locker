@@ -20,3 +20,10 @@ database:
 
   # HikariCP (MySQL only)
   pool_size: ${DB_POOL_SIZE:10}
+
+jwt:
+  secret: ${JWT_SECRET:change-this-to-a-long-random-string}
+  issuer: "id.minion"
+  audience: "id.minion-users"
+  realm: "id.minion API"
+  expiresInMs: 86400000   # 24 hours
