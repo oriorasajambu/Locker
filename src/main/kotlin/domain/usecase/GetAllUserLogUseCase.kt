@@ -18,7 +18,7 @@ class GetAllUserLogUseCase(private val repository: UserLogRepository) {
      *
      * @return A list of all user logs.
      */
-    suspend operator fun invoke(): List<UserLog> = repository.findAll()
+    suspend operator fun invoke(id: Int): List<UserLog> = repository.findAll(id)
 
     /**
      * Retrieves a paginated list of user log entries.
@@ -26,6 +26,6 @@ class GetAllUserLogUseCase(private val repository: UserLogRepository) {
      * @param pageRequest The request object containing pagination details.
      * @return A PagedResponse containing the list of user logs and pagination metadata.
      */
-    suspend operator fun invoke(pageRequest: PageRequest): PagedResponse<UserLog> =
-        repository.findAll(pageRequest)
+    suspend operator fun invoke(id: Int, pageRequest: PageRequest): PagedResponse<UserLog> =
+        repository.findAll(id, pageRequest)
 }

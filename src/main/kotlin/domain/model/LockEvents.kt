@@ -1,0 +1,26 @@
+package id.minion.domain.model
+
+
+data class LogRequest(
+    val timeStamp: String,
+    val deviceId: String,
+    val event: String,
+    val source: String,
+    val success: String,
+    val detail: String,
+)
+
+data class LockStateUpdate(
+    val deviceId: String,
+    val state: String
+)
+
+data class LockStatusUpdate(
+    val deviceId: String,
+    val status: String
+)
+
+data class OtpVerificationRequest(
+    val deviceId: String,
+    val otp: String
+)

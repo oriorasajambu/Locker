@@ -17,4 +17,7 @@ val useCaseModule = module {
     factory { GetUserLogByIdUseCase(repository = get()) }
     factory { CreateUserLogUseCase(repository = get()) }
     factory { DeleteUserLogUseCase(repository = get()) }
+
+    factory { StartLockMessagingUseCase(repository = get(), otpRepository = get()) }
+    single { SendLockCommandUseCase(repository = get()) }
 }

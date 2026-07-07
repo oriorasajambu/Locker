@@ -18,7 +18,7 @@ class GetAllUsersUseCase(private val repository: UserRepository) {
      *
      * @return A list of all users.
      */
-    suspend operator fun invoke(): List<User> = repository.findAll()
+    suspend operator fun invoke(id: Int): List<User> = repository.findAll(id)
 
     /**
      * Retrieves a paginated list of users.
@@ -27,6 +27,6 @@ class GetAllUsersUseCase(private val repository: UserRepository) {
      * @param limit The number of items per page.
      * @return A PagedResponse containing the list of users and pagination metadata.
      */
-    suspend operator fun invoke(page: Int, limit: Int): PagedResponse<User> =
-        repository.findAll(PageRequest(page, limit))
+    suspend operator fun invoke(id: Int, page: Int, limit: Int): PagedResponse<User> =
+        repository.findAll(id, PageRequest(page, limit))
 }

@@ -23,12 +23,18 @@ class UpdateUserUseCase(
      * @return The updated User object.
      * @throws AppException.NotFound if no user with the given ID is found.
      */
-    suspend operator fun invoke(id: Int, name: String, email: String, rawPassword: String): User {
+    suspend operator fun invoke(
+        id: Int,
+        name: String,
+        email: String,
+        rawPassword: String,
+        referralCode: String? = null
+    ): User {
         return repository.update(id, User(
             name = name.trim(),
             email = email.trim().lowercase(),
+            referralCode = referralCode,
             passwordHash = passwordHasher.hash(rawPassword)
         )) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
     }
-
 }

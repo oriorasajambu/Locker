@@ -8,6 +8,7 @@ import id.minion.exception.AppException
 import id.minion.utils.PageRequest
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
+import id.minion.utils.userId
 import id.minion.utils.validation.validate
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
@@ -30,57 +31,53 @@ private const val DELETE_USER_LOG = "DeleteUserLog"
  * @return A Ktor Route object containing the user log routes.
  */
 fun Route.userLogRoutes() {
-    // Resolve at route-setup time — once per server start, not per request
     val getAllUserLogs = inject<GetAllUserLogUseCase>()
     val getUserLogById = inject<GetUserLogByIdUseCase>()
     val createUserLog = inject<CreateUserLogUseCase>()
     val deleteUserLog = inject<DeleteUserLogUseCase>()
 
-    route("/userlogs") {
-
-        /**
-         * Handles GET requests to retrieve all user logs.
-         *
-         * Endpoint: `/api/v1/userlogs`
-         *
-         * @return A list of all user logs in response format.
-         */
-        authenticate("auth-jwt") {
+    authenticate("auth-jwt") {
+        route("/userlogs") {
+            /**
+             * Handles GET requests to retrieve all user logs.
+             *
+             * Endpoint: `/api/v1/userlogs`
+             *
+             * @return A list of all user logs in response format.
+             */
             get {
                 call.respondCatching(payloadName = GET_ALL_USER_LOGS) {
-                    getAllUserLogs().map { it.toResponse() }
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    getAllUserLogs(userId).map { it.toResponse() }
                 }
             }
-        }
 
-        /**
-         * Handles GET requests to retrieve a paginated list of user logs.
-         *
-         * Endpoint: `/api/v1/userlogs/paged?page={page}&limit={limit}`
-         *
-         * @return A PagedResponse containing the list of user logs and pagination metadata.
-         */
-        authenticate("auth-jwt") {
+            /**
+             * Handles GET requests to retrieve a paginated list of user logs.
+             *
+             * Endpoint: `/api/v1/userlogs/paged?page={page}&limit={limit}`
+             *
+             * @return A PagedResponse containing the list of user logs and pagination metadata.
+             */
             get("/paged") {
                 call.respondCatching(payloadName = GET_USER_LOGS_PAGED) {
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_PAGE
                     val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_LIMIT
-                    getAllUserLogs(PageRequest(page, limit))
+                    getAllUserLogs(userId, PageRequest(page, limit))
                 }
             }
-        }
 
-        /**
-         * Handles GET requests to retrieve a single user log by ID.
-         *
-         * Endpoint: `/api/v1/userlogs/{id}`
-         *
-         * @return The requested user log in response format.
-         * @throws AppException.BadRequest if the ID is not a valid integer.
-         */
-        authenticate("auth-jwt") {
+            /**
+             * Handles GET requests to retrieve a single user log by ID.
+             *
+             * Endpoint: `/api/v1/userlogs/{id}`
+             *
+             * @return The requested user log in response format.
+             * @throws AppException.BadRequest if the ID is not a valid integer.
+             */
             get("/{id}") {
                 call.respondCatching(payloadName = GET_USER_LOG_BY_ID) {
                     val id = call.parameters[ID]?.toIntOrNull()
@@ -88,18 +85,16 @@ fun Route.userLogRoutes() {
                     getUserLogById(id).toResponse()
                 }
             }
-        }
 
-        /**
-         * Handles POST requests to create a new user log entry.
-         *
-         * Endpoint: `/api/v1/userlogs`
-         *
-         * @param request The user log data to be created.
-         * @return The newly created user log in response format, with HTTP 201 Created status.
-         * @throws AppException.BadRequest if the request payload is invalid.
-         */
-        authenticate("auth-jwt") {
+            /**
+             * Handles POST requests to create a new user log entry.
+             *
+             * Endpoint: `/api/v1/userlogs`
+             *
+             * @param request The user log data to be created.
+             * @return The newly created user log in response format, with HTTP 201 Created status.
+             * @throws AppException.BadRequest if the request payload is invalid.
+             */
             post {
                 call.respondCatching(
                     payloadName = CREATE_USER_LOG,
@@ -111,18 +106,16 @@ fun Route.userLogRoutes() {
                     createUserLog(request.toDomain()).toResponse()
                 }
             }
-        }
 
-        /**
-         * Handles DELETE requests to remove a user log by ID.
-         *
-         * Endpoint: `/api/v1/userlogs/{id}`
-         *
-         * @param id The ID of the log to delete.
-         * @return A successful response (HTTP 200 OK) with no content.
-         * @throws AppException.BadRequest if the ID is not a valid integer.
-         */
-        authenticate("auth-jwt") {
+            /**
+             * Handles DELETE requests to remove a user log by ID.
+             *
+             * Endpoint: `/api/v1/userlogs/{id}`
+             *
+             * @param id The ID of the log to delete.
+             * @return A successful response (HTTP 200 OK) with no content.
+             * @throws AppException.BadRequest if the ID is not a valid integer.
+             */
             delete("/{id}") {
                 call.respondCatching(payloadName = DELETE_USER_LOG) {
                     val id = call.parameters[ID]?.toIntOrNull()

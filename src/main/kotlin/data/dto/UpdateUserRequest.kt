@@ -25,6 +25,7 @@ data class UpdateUserRequest(
     val name: String,
     val email: String,
     val password: String,
+    val referralCode: String? = null
 ) : Validatable {
 
     /**

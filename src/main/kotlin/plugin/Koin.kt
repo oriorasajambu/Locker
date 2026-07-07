@@ -1,6 +1,7 @@
 package id.minion.plugin
 
 import id.minion.di.module.databaseModule
+import id.minion.di.module.mqttModule
 import id.minion.di.module.repositoryModule
 import id.minion.di.module.securityModule
 import id.minion.di.module.useCaseModule
@@ -21,8 +22,9 @@ fun Application.configureKoin() {
         modules(
             databaseModule,
             repositoryModule,
+            mqttModule,
             useCaseModule,
-            securityModule(environment.config)
+            securityModule(environment.config),
         )
     }
 }

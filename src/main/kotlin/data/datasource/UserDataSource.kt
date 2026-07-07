@@ -3,6 +3,7 @@ package id.minion.data.datasource
 import id.minion.data.mapper.toUser
 import id.minion.data.table.UserTable
 import id.minion.domain.model.User
+import id.minion.domain.model.UserRole
 import id.minion.utils.PageRequest
 import id.minion.utils.PagedResponse
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +25,11 @@ class UserDataSource {
      *
      * @return A list of all [User] objects.
      */
-    suspend fun findAll(): List<User> = newSuspendedTransaction(Dispatchers.IO) {
-        UserTable.selectAll().orderBy(UserTable.id).map { it.toUser() }
+    suspend fun findAll(id: Int): List<User> = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.selectAll()
+            .where { UserTable.referredById eq id }
+            .orderBy(UserTable.id)
+            .map { it.toUser() }
     }
 
     /**
@@ -36,10 +40,11 @@ class UserDataSource {
      * @param pageRequest Contains pagination details (limit, offset, page).
      * @return A [PagedResponse] containing the list of users and pagination metadata.
      */
-    suspend fun findAll(pageRequest: PageRequest): PagedResponse<User> =
+    suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<User> =
         newSuspendedTransaction(Dispatchers.IO) {
             val total = UserTable.selectAll().count()
             val data = UserTable.selectAll()
+                .where { UserTable.referredById eq id }
                 .orderBy(UserTable.createdAt, SortOrder.DESC)
                 .limit(pageRequest.limit)
                 .offset(pageRequest.offset)
@@ -80,13 +85,19 @@ class UserDataSource {
      * @return The newly created [User] object, including the generated ID and creation timestamp.
      */
     suspend fun create(user: User): User = newSuspendedTransaction(Dispatchers.IO) {
+        val userId = UserTable.selectAll()
+            .where { UserTable.referralCode eq user.referralCode }
+            .singleOrNull()
+            ?.toUser()
+
         val insertedId = UserTable.insert {
-            it[name]         = user.name
-            it[email]        = user.email
+            it[name] = user.name
+            it[email] = user.email
             it[passwordHash] = user.passwordHash
-            it[role]         = user.role
-            it[isActive]     = true
-            it[createdAt]    = LocalDateTime.now(ZoneOffset.UTC)
+            it[referredById] = userId?.id
+            it[role] = if (user.referralCode.isNullOrEmpty()) UserRole.ADMIN else user.role
+            it[isActive] = true
+            it[createdAt] = LocalDateTime.now(ZoneOffset.UTC)
         }[UserTable.id]
 
         UserTable.selectAll().where { UserTable.id eq insertedId }.single().toUser()
@@ -118,6 +129,6 @@ class UserDataSource {
      * @return True if the user was successfully deleted, false otherwise.
      */
     suspend fun delete(id: Int): Boolean = newSuspendedTransaction(Dispatchers.IO) {
-        UserTable.deleteWhere { UserTable.id eq id } > 0
+        UserTable.deleteWhere { UserTable.referredById eq id } > 0
     }
 }

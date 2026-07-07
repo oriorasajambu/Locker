@@ -29,6 +29,8 @@ object UserTable : Table(UserColumn.USERS) {
     val name = varchar(UserColumn.NAME, UserColumn.MAX_NAME_LENGTH)
     val email = varchar(UserColumn.EMAIL, UserColumn.MAX_EMAIL_LENGTH).uniqueIndex()
     val passwordHash = varchar(UserColumn.PASSWORD_HASH, UserColumn.MAX_PASSWORD_HASH_LENGTH)
+    val referralCode = varchar(UserColumn.REFERRAL_CODE, UserColumn.REFERRAL_CODE_LENGTH).uniqueIndex().nullable()
+    val referredById = integer(UserColumn.REFERRED_BY_ID).references(id).nullable()
     val role = enumerationByName(UserColumn.ROLE, UserColumn.MAX_ROLE_LENGTH, UserRole::class)
     val isActive = bool(UserColumn.IS_ACTIVE).default(true)
     val createdAt = datetime(UserColumn.CREATED_AT)

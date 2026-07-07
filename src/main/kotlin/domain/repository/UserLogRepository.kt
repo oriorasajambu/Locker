@@ -8,12 +8,12 @@ interface UserLogRepository {
     /**
      * Retrieves all user log entries.
      */
-    suspend fun findAll(): List<UserLog>
+    suspend fun findAll(id: Int): List<UserLog>
 
     /**
      * Retrieves user log entries based on pagination criteria.
      */
-    suspend fun findAll(pageRequest: PageRequest): PagedResponse<UserLog>
+    suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<UserLog>
 
     /**
      * Finds a specific log entry by its ID.

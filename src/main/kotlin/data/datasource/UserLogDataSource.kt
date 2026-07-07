@@ -2,6 +2,7 @@ package id.minion.data.datasource
 
 import id.minion.data.mapper.toUserLog
 import id.minion.data.table.UserLogTable
+import id.minion.data.table.UserTable
 import id.minion.domain.model.UserLog
 import id.minion.utils.PageRequest
 import id.minion.utils.PagedResponse
@@ -24,8 +25,11 @@ class UserLogDataSource {
      *
      * @return A list of all [UserLog] objects.
      */
-    suspend fun findAll(): List<UserLog> = newSuspendedTransaction(Dispatchers.IO) {
-        UserLogTable.selectAll().orderBy(UserLogTable.timestamp).map { it.toUserLog() }
+    suspend fun findAll(id: Int): List<UserLog> = newSuspendedTransaction(Dispatchers.IO) {
+        (UserTable innerJoin UserLogTable).selectAll()
+            .where { (UserTable.id eq id) or (UserTable.referredById eq id) }
+            .orderBy(UserLogTable.timestamp)
+            .map { it.toUserLog() }
     }
 
     /**
@@ -36,10 +40,11 @@ class UserLogDataSource {
      * @param pageRequest Contains pagination details (limit, offset, page).
      * @return A [PagedResponse] containing the list of user logs and pagination metadata.
      */
-    suspend fun findAll(pageRequest: PageRequest): PagedResponse<UserLog> =
+    suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<UserLog> =
         newSuspendedTransaction(Dispatchers.IO) {
-            val total = UserLogTable.selectAll().count()
-            val data = UserLogTable.selectAll()
+            val total = (UserTable innerJoin UserLogTable).selectAll().count()
+            val data = (UserTable innerJoin UserLogTable).selectAll()
+                .where { (UserTable.id eq id) or (UserTable.referredById eq id) }
                 .orderBy(UserLogTable.timestamp, SortOrder.DESC)
                 .limit(pageRequest.limit)
                 .offset(pageRequest.offset)

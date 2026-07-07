@@ -19,7 +19,7 @@ class UserRepositoryImpl(private val dataSource: UserDataSource) : UserRepositor
      *
      * @return A list of all users.
      */
-    override suspend fun findAll() = dataSource.findAll()
+    override suspend fun findAll(id: Int) = dataSource.findAll(id)
 
     /**
      * Retrieves a paginated list of users from the data source.
@@ -27,7 +27,7 @@ class UserRepositoryImpl(private val dataSource: UserDataSource) : UserRepositor
      * @param pageRequest The request object containing pagination details (page, size, etc.).
      * @return A list of users for the specified page.
      */
-    override suspend fun findAll(pageRequest: PageRequest) = dataSource.findAll(pageRequest)
+    override suspend fun findAll(id: Int, pageRequest: PageRequest) = dataSource.findAll(id, pageRequest)
 
     /**
      * Finds a user by their unique ID.

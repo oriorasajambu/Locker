@@ -10,6 +10,7 @@ kotlinx-coroutines = "1.10.1"
 koin = "4.2.1"
 java-jwt = "4.4.0"
 jbcrypt  = "0.4"
+mqtt = "1.2.5"
 
 [libraries]
 # Ktor Server
@@ -49,6 +50,9 @@ exposed-java-time = { module = "org.jetbrains.exposed:exposed-java-time", versio
 hikaricp = { group = "com.zaxxer", name = "HikariCP", version.ref = "hikaricp" }
 mysql-connector = { group = "com.mysql", name = "mysql-connector-j", version.ref = "mysql-connector" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
+
+# MQTT
+mqtt-client = { group = "org.eclipse.paho", name = "org.eclipse.paho.client.mqttv3", version.ref = "mqtt" }
 
 java-jwt = { module = "com.auth0:java-jwt", version.ref = "java-jwt" }
 jbcrypt  = { module = "org.mindrot:jbcrypt", version.ref = "jbcrypt" }

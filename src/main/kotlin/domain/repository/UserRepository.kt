@@ -5,8 +5,8 @@ import id.minion.utils.PageRequest
 import id.minion.utils.PagedResponse
 
 interface UserRepository {
-    suspend fun findAll(): List<User>
-    suspend fun findAll(pageRequest: PageRequest): PagedResponse<User>
+    suspend fun findAll(id: Int): List<User>
+    suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<User>
     suspend fun findById(id: Int): User?
     suspend fun findByEmail(email: String): User?
     suspend fun create(user: User): User

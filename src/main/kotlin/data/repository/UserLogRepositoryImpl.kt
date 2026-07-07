@@ -20,7 +20,7 @@ class UserLogRepositoryImpl(private val dataSource: UserLogDataSource) : UserLog
      *
      * @return A list of all user logs.
      */
-    override suspend fun findAll(): List<UserLog> = dataSource.findAll()
+    override suspend fun findAll(id: Int): List<UserLog> = dataSource.findAll(id)
 
     /**
      * Retrieves a paginated list of user log entries from the data source.
@@ -28,7 +28,7 @@ class UserLogRepositoryImpl(private val dataSource: UserLogDataSource) : UserLog
      * @param pageRequest The request object containing pagination details (page, size, etc.).
      * @return A paged response of user logs.
      */
-    override suspend fun findAll(pageRequest: PageRequest): PagedResponse<UserLog> = dataSource.findAll(pageRequest)
+    override suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<UserLog> = dataSource.findAll(id, pageRequest)
 
     /**
      * Finds a specific log entry by its ID.

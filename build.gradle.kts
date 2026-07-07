@@ -54,6 +54,7 @@ dependencies {
     // Logging
     implementation(libs.logback.classic)
 
+    implementation(libs.mqtt.client)
     implementation(libs.java.jwt)
     implementation(libs.jbcrypt)
 

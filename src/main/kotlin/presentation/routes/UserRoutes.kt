@@ -3,12 +3,16 @@ package id.minion.presentation.routes
 import id.minion.constant.AppConstants
 import id.minion.data.dto.UpdateUserRequest
 import id.minion.data.dto.toResponse
-import id.minion.domain.usecase.*
+import id.minion.domain.usecase.DeleteUserUseCase
+import id.minion.domain.usecase.GetAllUsersUseCase
+import id.minion.domain.usecase.GetUserByIdUseCase
+import id.minion.domain.usecase.UpdateUserUseCase
 import id.minion.exception.AppException
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
+import id.minion.utils.userId
 import id.minion.utils.validation.validate
-import io.ktor.server.auth.authenticate
+import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
@@ -16,7 +20,6 @@ private const val ID = "id"
 private const val GET_ALL_USERS = "GetAllUsers"
 private const val GET_USERS_PAGED = "GetUsersPaged"
 private const val GET_USER_BY_ID = "GetUserById"
-private const val CREATE_USER = "CreateUser"
 private const val UPDATE_USER = "UpdateUser"
 private const val DELETE_USER = "DeleteUser"
 
@@ -46,7 +49,8 @@ fun Route.userRoutes() {
              */
             get {
                 call.respondCatching(payloadName = GET_ALL_USERS) {
-                    getAllUsers().map { it.toResponse() }
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    getAllUsers(userId).map { it.toResponse() }
                 }
             }
 
@@ -59,11 +63,12 @@ fun Route.userRoutes() {
              */
             get("/paged") {
                 call.respondCatching(payloadName = GET_USERS_PAGED) {
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_PAGE
                     val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_LIMIT
-                    getAllUsers(page, limit)
+                    getAllUsers(userId, page, limit)
                 }
             }
 
@@ -99,7 +104,13 @@ fun Route.userRoutes() {
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     val request = call.receive<UpdateUserRequest>()
                     request.validate()
-                    updateUser(id, request.name, request.email, request.password).toResponse()
+                    updateUser(
+                        id = id,
+                        name = request.name,
+                        email = request.email,
+                        rawPassword = request.password,
+                        referralCode = request.referralCode
+                    ).toResponse()
                 }
             }
 
