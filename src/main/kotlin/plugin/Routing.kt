@@ -25,6 +25,7 @@ fun Application.configureRouting() {
             call.respondText("OK")
         }
         route(AppConstants.Route.API_PREFIX) {
+            install(JsonHeaderValidator)
             authRoutes()
             userRoutes()
             lockCommandRoutes()

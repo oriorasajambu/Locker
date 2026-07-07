@@ -5,6 +5,7 @@ import id.minion.data.dto.InitiateDevicePairingRequest
 import id.minion.data.dto.toResponse
 import id.minion.domain.usecase.InitiateDevicePairingUseCase
 import id.minion.exception.AppException
+import id.minion.plugin.JsonHeaderValidator
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
 import id.minion.utils.userId

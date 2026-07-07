@@ -32,4 +32,5 @@ val useCaseModule = module {
         )
     }
     single { SendLockCommandUseCase(repository = get()) }
+    factory { CreateOtpUseCase(repository = get()) }
 }

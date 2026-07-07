@@ -26,7 +26,6 @@ fun Route.authRoutes() {
     val jwtService = inject<JwtService>()
 
     route("/auth") {
-        install(JsonHeaderValidator)
         // POST /api/v1/auth/signup
         post("/signup") {
             call.respondCatching(

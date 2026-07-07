@@ -1,13 +1,16 @@
 package id.minion.presentation.routes
 
 import id.minion.constant.AppConstants
+import id.minion.data.dto.OtpRequest
 import id.minion.data.dto.UpdateUserRequest
 import id.minion.data.dto.toResponse
+import id.minion.domain.usecase.CreateOtpUseCase
 import id.minion.domain.usecase.DeleteUserUseCase
 import id.minion.domain.usecase.GetAllUsersUseCase
 import id.minion.domain.usecase.GetUserByIdUseCase
 import id.minion.domain.usecase.UpdateUserUseCase
 import id.minion.exception.AppException
+import id.minion.plugin.JsonHeaderValidator
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
 import id.minion.utils.userId
@@ -22,6 +25,7 @@ private const val GET_USERS_PAGED = "GetUsersPaged"
 private const val GET_USER_BY_ID = "GetUserById"
 private const val UPDATE_USER = "UpdateUser"
 private const val DELETE_USER = "DeleteUser"
+private const val CREATE_OTP = "CreateOtp"
 
 /**
  * Defines the routing logic for user-related API endpoints.
@@ -37,6 +41,7 @@ fun Route.userRoutes() {
     val getUserById = inject<GetUserByIdUseCase>()
     val updateUser = inject<UpdateUserUseCase>()
     val deleteUser = inject<DeleteUserUseCase>()
+    val createOtp = inject<CreateOtpUseCase>()
 
     authenticate("auth-jwt") {
         route("/users") {
@@ -85,6 +90,15 @@ fun Route.userRoutes() {
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     getUserById(id).toResponse()
+                }
+            }
+
+            post("/otp") {
+                call.respondCatching(payloadName = CREATE_OTP) {
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    val request = call.receive<OtpRequest>()
+                    request.validate()
+                    createOtp(userId, request.deviceId)
                 }
             }
 

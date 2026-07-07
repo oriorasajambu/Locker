@@ -19,7 +19,6 @@ class StartLockMessagingUseCase(
     private val devicePairingMessagingRepository: DevicePairingMessagingRepository,
     private val pairDevice: PairDeviceUseCase
 ) {
-    // Making this a suspend function keeps CoroutineScope out of your domain layer
     suspend fun execute() = supervisorScope {
 
         launch {

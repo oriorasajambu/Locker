@@ -3,6 +3,7 @@ package id.minion.presentation.routes
 import id.minion.data.dto.DeviceCommandRequest
 import id.minion.domain.usecase.SendLockCommandUseCase
 import id.minion.exception.AppException
+import id.minion.plugin.JsonHeaderValidator
 import id.minion.utils.respondCatching
 import io.ktor.server.auth.authenticate
 import io.ktor.server.request.*
