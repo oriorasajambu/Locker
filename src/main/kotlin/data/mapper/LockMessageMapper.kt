@@ -1,5 +1,6 @@
 package id.minion.data.mapper
 
+import id.minion.constant.AppConstants
 import id.minion.data.datasource.RawMqttMessage
 import id.minion.domain.model.*
 import kotlinx.serialization.Serializable
@@ -35,7 +36,7 @@ private data class LockCommandPayload(
 private val json = Json { ignoreUnknownKeys = true }
 
 fun RawMqttMessage.toLogPayload(): LogRequest? {
-    val deviceId = topic.split("/").getOrNull(2) ?: return null
+    val deviceId = topic.split("/").getOrNull(AppConstants.Topic.TOPIC_INDEX) ?: return null
     val log = runCatching { json.decodeFromString<LogPayload>(payload) }.getOrNull() ?: return null
     return LogRequest(
         timeStamp = log.timeStamp,
@@ -48,19 +49,19 @@ fun RawMqttMessage.toLogPayload(): LogRequest? {
 }
 
 fun RawMqttMessage.toLockStateUpdateOrNull(): LockStateUpdate? {
-    val deviceId = topic.split("/").getOrNull(2) ?: return null
+    val deviceId = topic.split("/").getOrNull(AppConstants.Topic.TOPIC_INDEX) ?: return null
     val state = runCatching { json.decodeFromString<StatePayload>(payload).state }.getOrNull() ?: return null
     return LockStateUpdate(deviceId, state)
 }
 
 fun RawMqttMessage.toLockStatusUpdateOrNull(): LockStatusUpdate? {
-    val deviceId = topic.split("/").getOrNull(2) ?: return null
+    val deviceId = topic.split("/").getOrNull(AppConstants.Topic.TOPIC_INDEX) ?: return null
     val status = runCatching { json.decodeFromString<StatusPayload>(payload).status }.getOrNull() ?: return null
     return LockStatusUpdate(deviceId, status)
 }
 
 fun RawMqttMessage.toOtpVerificationRequestOrNull(): OtpVerificationRequest? {
-    val deviceId = topic.split("/").getOrNull(2) ?: return null
+    val deviceId = topic.split("/").getOrNull(AppConstants.Topic.TOPIC_INDEX) ?: return null
     val otp = runCatching { json.decodeFromString<OtpPayload>(payload).otp }.getOrNull() ?: return null
     return OtpVerificationRequest(deviceId, otp)
 }

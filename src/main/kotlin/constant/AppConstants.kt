@@ -39,4 +39,27 @@ object AppConstants {
         const val METHOD_NOT_ALLOWED = "Method not allowed"
         const val USER_NOT_FOUND = "User not found"
     }
+
+    object Topic {
+        const val TOPIC_INDEX = 2
+
+        // Wildcard
+        const val BASE_TOPIC = "home/lock"
+        const val TOPIC_LOG_WILDCARD = "$BASE_TOPIC/+/log"
+        const val TOPIC_STATE_WILDCARD = "$BASE_TOPIC/+/state"
+        const val TOPIC_STATUS_WILDCARD = "$BASE_TOPIC/+/status"
+        const val TOPIC_VERIFY_WILDCARD = "$BASE_TOPIC/+/guest_pin/status"
+        const val TOPIC_PAIRING_WILDCARD = "$BASE_TOPIC/+/pairing-complete"
+
+        // Listener
+        const val TOPIC_LOG_SUFFIX = "/log"
+        const val TOPIC_STATE_SUFFIX = "/state"
+        const val TOPIC_STATUS_SUFFIX = "/status"
+        const val TOPIC_VERIFY_SUFFIX = "/guest_pin/status"
+        const val TOPIC_PAIRING_COMPLETE = "/pairing-complete"
+
+        // Publisher
+        const val PUBLISH_TOPIC_PAIRING = "$BASE_TOPIC/%s/paired"
+        const val PUBLISH_TOPIC_COMMAND = "$BASE_TOPIC/%s/cmd"
+    }
 }

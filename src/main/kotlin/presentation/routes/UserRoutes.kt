@@ -128,7 +128,7 @@ fun Route.userRoutes() {
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     deleteUser(id)
-                    null                             // 200 OK with data: null
+                    null // 200 OK with data: null
                 }
             }
         }

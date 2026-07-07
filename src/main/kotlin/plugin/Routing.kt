@@ -2,6 +2,7 @@ package id.minion.plugin
 
 import id.minion.constant.AppConstants
 import id.minion.presentation.routes.authRoutes
+import id.minion.presentation.routes.deviceRoutes
 import id.minion.presentation.routes.lockCommandRoutes
 import id.minion.presentation.routes.userRoutes
 import io.ktor.http.*
@@ -27,6 +28,7 @@ fun Application.configureRouting() {
             authRoutes()
             userRoutes()
             lockCommandRoutes()
+            deviceRoutes()
         }
     }
 }

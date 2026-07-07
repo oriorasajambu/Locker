@@ -2,6 +2,8 @@ package id.minion.plugin
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import id.minion.data.table.DevicePairingRequestTable
+import id.minion.data.table.DevicePairingTable
 import id.minion.data.table.LockEventLogTable
 import id.minion.data.table.RevokedTokenTable
 import id.minion.data.table.UserTable
@@ -34,6 +36,8 @@ fun Application.configureDatabase() {
             RevokedTokenTable,
             UserTable,
             LockEventLogTable,
+            DevicePairingTable,
+            DevicePairingRequestTable,
             // Add other tables here
         )
     }

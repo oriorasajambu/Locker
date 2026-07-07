@@ -1,6 +1,7 @@
 package id.minion.domain.usecase
 
 import id.minion.domain.model.LockAction
+import id.minion.domain.repository.DevicePairingMessagingRepository
 import id.minion.domain.repository.LockLogRepository
 import id.minion.domain.repository.LockMessagingRepository
 import id.minion.domain.repository.LockOtpRepository
@@ -14,7 +15,9 @@ import kotlinx.coroutines.supervisorScope
 class StartLockMessagingUseCase(
     private val repository: LockMessagingRepository,
     private val otpRepository: LockOtpRepository,
-    private val logRepository: LockLogRepository
+    private val logRepository: LockLogRepository,
+    private val devicePairingMessagingRepository: DevicePairingMessagingRepository,
+    private val pairDevice: PairDeviceUseCase
 ) {
     // Making this a suspend function keeps CoroutineScope out of your domain layer
     suspend fun execute() = supervisorScope {
@@ -43,6 +46,13 @@ class StartLockMessagingUseCase(
                 val isValid = otpRepository.verify(request.deviceId, request.otp)
                 val action = if (isValid) LockAction.UNLOCK else LockAction.DENY
                 repository.sendCommand(request.deviceId, action)
+            }
+        }
+
+        launch {
+            devicePairingMessagingRepository.pairingCompletions.collect { event ->
+                runCatching { pairDevice(event) }
+                    .onFailure { println("Failed to finalize pairing for ${event.deviceId}: ${it.message}") }
             }
         }
 

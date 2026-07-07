@@ -1,0 +1,14 @@
+package id.minion.data.table
+
+object DevicePairingColumn {
+    const val DEVICE_PAIRINGS = "device_pairings"
+    const val ID          = "id"
+    const val USER_ID     = "user_id"
+    const val DEVICE_ID   = "device_id"
+    const val DEVICE_NAME = "device_name"
+    const val IS_ACTIVE   = "is_active"
+    const val PAIRED_AT   = "paired_at"
+
+    const val MAX_DEVICE_ID_LENGTH   = 64
+    const val MAX_DEVICE_NAME_LENGTH = 100
+}

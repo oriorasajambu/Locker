@@ -54,13 +54,10 @@ fun Route.authRoutes() {
             post("/logout") {
                 call.respondCatching(payloadName = "Logout") {
                     val principal = call.principal<JWTPrincipal>()!!
-                    val jti = principal.payload.id
-                        ?: throw AppException.BadRequest("Token has no jti claim")
-                    val expiresAt = principal.expiresAt?.time
-                        ?: throw AppException.BadRequest("Token has no expiry")
-
+                    val jti = principal.payload.id ?: throw AppException.BadRequest("Token has no jti claim")
+                    val expiresAt = principal.expiresAt?.time ?: throw AppException.BadRequest("Token has no expiry")
                     logout(jti, expiresAt)
-                    null   // 200 OK, data: null
+                    null // 200 OK, data: null
                 }
             }
         }
