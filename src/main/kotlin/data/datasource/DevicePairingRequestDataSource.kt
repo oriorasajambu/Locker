@@ -2,7 +2,7 @@ package id.minion.data.datasource
 
 import id.minion.data.mapper.toDevicePairingRequest
 import id.minion.data.table.DevicePairingRequestTable
-import id.minion.domain.model.DevicePairingRequest
+import id.minion.data.dto.DevicePairingRequest
 import id.minion.domain.model.PairingRequestStatus
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.exposed.sql.*

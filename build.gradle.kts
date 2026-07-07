@@ -13,6 +13,13 @@ application {
     applicationDefaultJvmArgs = listOf("-Dio.ktor.development=${extra["development"] ?: "false"}")
 }
 
+ktor {
+    openApi {
+        // Tells Ktor to read code structures and infer endpoint details
+        codeInferenceEnabled = true
+    }
+}
+
 kotlin {
     jvmToolchain(17)
 }
@@ -57,6 +64,10 @@ dependencies {
     implementation(libs.mqtt.client)
     implementation(libs.java.jwt)
     implementation(libs.jbcrypt)
+
+    // Documentation
+    implementation(libs.ktor.server.openapi)
+    implementation(libs.ktor.server.swagger)
 
     // Testing
     testImplementation(libs.ktor.server.test.host)

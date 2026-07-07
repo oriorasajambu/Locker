@@ -13,6 +13,7 @@ class SignUpUseCase(
     suspend operator fun invoke(
         name: String,
         email: String,
+        referralCode: String? = null,
         rawPassword: String
     ): User {
         val normalizedEmail = email.trim().lowercase()
@@ -23,7 +24,7 @@ class SignUpUseCase(
             User(
                 name = name.trim(),
                 email = normalizedEmail,
-                referralCode = generateUUIDReferral(),
+                referralCode = referralCode ?: generateUUIDReferral(),
                 passwordHash = passwordHasher.hash(rawPassword)
             )
         )

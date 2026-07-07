@@ -1,4 +1,6 @@
-package id.minion.domain.model
+package id.minion.data.dto
+
+import id.minion.domain.model.PairingRequestStatus
 
 data class DevicePairingRequest(
     val id: Int = 0,

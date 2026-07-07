@@ -1,6 +1,5 @@
 package id.minion
 
-import id.minion.domain.usecase.StartLockMessagingUseCase
 import id.minion.plugin.configureCORS
 import id.minion.plugin.configureCallLogging
 import id.minion.plugin.configureDatabase
@@ -11,10 +10,7 @@ import id.minion.plugin.configureSecurity
 import id.minion.plugin.configureSerialization
 import id.minion.plugin.configureStatusPages
 import io.ktor.server.application.Application
-import io.ktor.server.application.ApplicationStarted
 import io.ktor.server.netty.EngineMain
-import kotlinx.coroutines.launch
-import org.koin.ktor.ext.inject
 
 /**
  * Main entry point for the application.

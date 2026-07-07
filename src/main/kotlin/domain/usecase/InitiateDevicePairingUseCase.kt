@@ -1,6 +1,6 @@
 package id.minion.domain.usecase
 
-import id.minion.domain.model.DevicePairingRequest
+import id.minion.data.dto.DevicePairingRequest
 import id.minion.domain.repository.DevicePairingRepository
 import id.minion.domain.repository.DevicePairingRequestRepository
 import id.minion.exception.AppException

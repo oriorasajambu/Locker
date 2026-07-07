@@ -19,6 +19,7 @@ data class UserResponse(
     val id: Int,
     val name: String,
     val email: String,
+    val referralCode: String? = null,
     val role: String,
     val isActive: Boolean,
     val createdAt: Long
@@ -35,6 +36,7 @@ fun User.toResponse() = UserResponse(
     id = id,
     name = name,
     email = email,
+    referralCode = referralCode,
     role = role.name,
     isActive  = isActive,
     createdAt = createdAt

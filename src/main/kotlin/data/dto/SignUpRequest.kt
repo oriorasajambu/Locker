@@ -11,6 +11,7 @@ import kotlinx.serialization.Serializable
 data class SignUpRequest(
     val name: String,
     val email: String,
+    val referralCode: String? = null,
     val password: String
 ) : Validatable {
     override fun Validator.rules() {

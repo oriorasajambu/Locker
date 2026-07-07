@@ -3,9 +3,10 @@ package id.minion.presentation.routes
 import id.minion.constant.AppConstants
 import id.minion.data.dto.InitiateDevicePairingRequest
 import id.minion.data.dto.toResponse
+import id.minion.data.mapper.toResponse
+import id.minion.domain.usecase.GetAllPairedDeviceUseCase
 import id.minion.domain.usecase.InitiateDevicePairingUseCase
 import id.minion.exception.AppException
-import id.minion.plugin.JsonHeaderValidator
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
 import id.minion.utils.userId
@@ -16,10 +17,18 @@ import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
 fun Route.deviceRoutes() {
+    val getAllDevices = inject<GetAllPairedDeviceUseCase>()
     val initiatePairing = inject<InitiateDevicePairingUseCase>()
 
     route("/devices") {
         authenticate("auth-jwt") {
+            get {
+                call.respondCatching(payloadName = "GetDevices") {
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    getAllDevices(userId).toResponse()
+                }
+            }
+
             // POST /api/v1/devices/pair/initiate — records intent only, does NOT pair
             post("/pair/initiate") {
                 call.respondCatching(

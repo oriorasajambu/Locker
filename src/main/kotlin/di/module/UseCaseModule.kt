@@ -14,6 +14,7 @@ val useCaseModule = module {
     factory { DeleteUserUseCase(repository = get()) }
 
     factory { InitiateDevicePairingUseCase(pairingRepository = get(), requestRepository = get()) }
+    factory { GetAllPairedDeviceUseCase(repository = get()) }
     factory {
         PairDeviceUseCase(
             pairingRepository = get(),

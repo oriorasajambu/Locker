@@ -1,6 +1,5 @@
 package id.minion.data.dto
 
-import id.minion.domain.model.DevicePairingRequest
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator
 import kotlinx.serialization.Serializable

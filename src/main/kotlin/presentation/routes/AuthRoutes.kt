@@ -34,7 +34,7 @@ fun Route.authRoutes() {
             ) {
                 val request = call.receive<SignUpRequest>()
                 request.validate()
-                val user = signUp(request.name, request.email, request.password)
+                val user = signUp(request.name, request.email, request.referralCode,  request.password)
                 AuthResponse(token = jwtService.generateToken(user), user = user.toResponse())
             }
         }

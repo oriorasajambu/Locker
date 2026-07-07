@@ -86,7 +86,7 @@ class UserDataSource {
      */
     suspend fun create(user: User): User = newSuspendedTransaction(Dispatchers.IO) {
         val userId = UserTable.selectAll()
-            .where { UserTable.referralCode eq user.referralCode }
+            .where { (UserTable.referralCode eq user.referralCode) and (UserTable.role eq UserRole.ADMIN) }
             .singleOrNull()
             ?.toUser()
 
@@ -94,8 +94,9 @@ class UserDataSource {
             it[name] = user.name
             it[email] = user.email
             it[passwordHash] = user.passwordHash
+            it[referralCode] = if (userId == null) user.referralCode else null
             it[referredById] = userId?.id
-            it[role] = if (user.referralCode.isNullOrEmpty()) UserRole.ADMIN else user.role
+            it[role] = if (userId == null) UserRole.ADMIN else user.role
             it[isActive] = true
             it[createdAt] = LocalDateTime.now(ZoneOffset.UTC)
         }[UserTable.id]

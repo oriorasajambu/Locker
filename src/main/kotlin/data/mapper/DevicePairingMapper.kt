@@ -5,7 +5,9 @@ import id.minion.data.datasource.RawMqttMessage
 import id.minion.data.table.DevicePairingRequestTable
 import id.minion.data.table.DevicePairingTable
 import id.minion.domain.model.DevicePairing
-import id.minion.domain.model.DevicePairingRequest
+import id.minion.data.dto.DevicePairingRequest
+import id.minion.data.dto.DevicePairingRequestResponse
+import id.minion.data.dto.DevicePairingResponse
 import id.minion.domain.model.PairingCompletionEvent
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -30,6 +32,18 @@ fun ResultRow.toDevicePairingRequest() = DevicePairingRequest(
     requestedAt = this[DevicePairingRequestTable.requestedAt].toInstant(ZoneOffset.UTC).toEpochMilli(),
     expiresAt = this[DevicePairingRequestTable.expiresAt].toInstant(ZoneOffset.UTC).toEpochMilli()
 )
+
+fun List<DevicePairing>.toResponse(): List<DevicePairingResponse> {
+    return this.map { device ->
+        DevicePairingResponse(
+            id = device.id,
+            deviceId = device.deviceId,
+            deviceName = device.deviceName,
+            isActive = device.isActive,
+            pairedAt = device.pairedAt
+        )
+    }
+}
 
 @Serializable
 private data class PairingCompletePayload(val success: Boolean, val detail: String? = null)

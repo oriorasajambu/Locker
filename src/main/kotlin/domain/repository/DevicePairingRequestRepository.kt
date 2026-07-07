@@ -1,6 +1,6 @@
 package id.minion.domain.repository
 
-import id.minion.domain.model.DevicePairingRequest
+import id.minion.data.dto.DevicePairingRequest
 import id.minion.domain.model.PairingRequestStatus
 
 interface DevicePairingRequestRepository {
