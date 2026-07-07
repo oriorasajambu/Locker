@@ -41,7 +41,7 @@ fun RawMqttMessage.toLogPayload(): LogRequest? {
         timeStamp = log.timeStamp,
         deviceId = deviceId,
         event = log.event,
-        source = log.source,
+        eventSource = log.source,
         success = log.success,
         detail = log.detail
     )

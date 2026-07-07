@@ -2,8 +2,8 @@ package id.minion.plugin
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import id.minion.data.table.LockEventLogTable
 import id.minion.data.table.RevokedTokenTable
-import id.minion.data.table.UserLogTable
 import id.minion.data.table.UserTable
 import io.ktor.server.application.Application
 import io.ktor.server.application.log
@@ -33,7 +33,7 @@ fun Application.configureDatabase() {
         SchemaUtils.createMissingTablesAndColumns(
             RevokedTokenTable,
             UserTable,
-            UserLogTable,
+            LockEventLogTable,
             // Add other tables here
         )
     }

@@ -7,5 +7,7 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single<TokenBlacklistRepository> { TokenBlacklistRepositoryImpl(dataSource = get()) }
     single<UserRepository> { UserRepositoryImpl(dataSource = get()) }
-    single<UserLogRepository> { UserLogRepositoryImpl(dataSource = get()) }
+    single<LockMessagingRepository> { LockMessagingRepositoryImpl(dataSource = get(), scope = get()) }
+    single<LockOtpRepository> { LockOtpRepositoryImpl() }
+    single<LockLogRepository> { LockLogRepositoryImpl(dataSource = get()) }
 }

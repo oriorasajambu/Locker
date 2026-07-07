@@ -21,8 +21,8 @@ fun Application.configureKoin() {
         slf4jLogger()
         modules(
             databaseModule,
-            repositoryModule,
             mqttModule,
+            repositoryModule,
             useCaseModule,
             securityModule(environment.config),
         )

@@ -1,10 +1,11 @@
 package id.minion.domain.usecase
 
 import id.minion.domain.model.LockAction
+import id.minion.domain.repository.LockLogRepository
 import id.minion.domain.repository.LockMessagingRepository
 import id.minion.domain.repository.LockOtpRepository
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 
 /**
  * The business rule that used to live inside MqttService:
@@ -12,14 +13,16 @@ import kotlinx.coroutines.launch
  */
 class StartLockMessagingUseCase(
     private val repository: LockMessagingRepository,
-    private val otpRepository: LockOtpRepository
+    private val otpRepository: LockOtpRepository,
+    private val logRepository: LockLogRepository
 ) {
     // Making this a suspend function keeps CoroutineScope out of your domain layer
-    suspend fun execute() = coroutineScope {
+    suspend fun execute() = supervisorScope {
 
         launch {
             repository.logRequest.collect { request ->
-                println("Log request: $request")
+                runCatching { logRepository.insert(request) }
+                    .onFailure { println("Failed to persist log request: ${it.message}") }
             }
         }
 

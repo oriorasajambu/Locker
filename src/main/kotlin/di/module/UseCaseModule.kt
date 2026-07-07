@@ -13,11 +13,6 @@ val useCaseModule = module {
     factory { UpdateUserUseCase(repository = get(), passwordHasher = get()) }
     factory { DeleteUserUseCase(repository = get()) }
 
-    factory { GetAllUserLogUseCase(repository = get()) }
-    factory { GetUserLogByIdUseCase(repository = get()) }
-    factory { CreateUserLogUseCase(repository = get()) }
-    factory { DeleteUserLogUseCase(repository = get()) }
-
-    factory { StartLockMessagingUseCase(repository = get(), otpRepository = get()) }
+    factory { StartLockMessagingUseCase(repository = get(), otpRepository = get(), logRepository = get()) }
     single { SendLockCommandUseCase(repository = get()) }
 }

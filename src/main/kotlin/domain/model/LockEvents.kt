@@ -5,7 +5,7 @@ data class LogRequest(
     val timeStamp: String,
     val deviceId: String,
     val event: String,
-    val source: String,
+    val eventSource: String,
     val success: String,
     val detail: String,
 )
