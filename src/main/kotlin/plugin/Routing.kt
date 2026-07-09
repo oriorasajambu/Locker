@@ -6,10 +6,10 @@ import id.minion.presentation.routes.deviceRoutes
 import id.minion.presentation.routes.lockCommandRoutes
 import id.minion.presentation.routes.userRoutes
 import io.ktor.http.*
-import io.ktor.openapi.OpenApiInfo
+import io.ktor.openapi.*
 import io.ktor.server.application.*
-import io.ktor.server.plugins.openapi.openAPI
-import io.ktor.server.plugins.swagger.swaggerUI
+import io.ktor.server.plugins.openapi.*
+import io.ktor.server.plugins.swagger.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 

@@ -1,23 +1,41 @@
 package id.minion.data.datasource
 
+import id.minion.di.module.MqttConfig
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import org.eclipse.paho.client.mqttv3.IMqttClient
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
-import org.eclipse.paho.client.mqttv3.MqttCallback
-import org.eclipse.paho.client.mqttv3.MqttConnectOptions
-import org.eclipse.paho.client.mqttv3.MqttMessage
+import org.eclipse.paho.client.mqttv3.*
 
+/**
+ * Represents a raw message received from an MQTT topic.
+ *
+ * @property topic The topic the message was published to.
+ * @property payload The raw string payload of the message.
+ */
 data class RawMqttMessage(val topic: String, val payload: String)
 
 /**
- * Thin wrapper around the Paho client. Knows nothing about locks, OTPs,
- * or business rules — just connects, subscribes, publishes, and emits
- * whatever bytes arrive.
+ * A thin wrapper around the Paho MQTT client.
+ *
+ * This class is responsible for handling the low-level MQTT communication:
+ * connecting, subscribing, publishing, and emitting incoming messages.
+ * It is agnostic to the application's business logic (locks, OTPs, etc.).
+ *
+ * @property client The underlying Paho IMqttClient instance.
  */
-class MqttDataSource(private val client: IMqttClient) {
+class MqttDataSource(
+    private val mqttConfig: MqttConfig,
+    private val client: IMqttClient
+) {
 
+    /**
+     * Observes incoming MQTT messages as a Kotlin Flow.
+     *
+     * This method sets up the MQTT callback and emits a new {@link RawMqttMessage}
+     * whenever a message is received. The flow is closed if the connection is lost.
+     *
+     * @return A Flow of {@link RawMqttMessage} objects.
+     */
     fun observeMessages(): Flow<RawMqttMessage> = callbackFlow {
         client.setCallback(object : MqttCallback {
             override fun messageArrived(topic: String, message: MqttMessage) {
@@ -33,8 +51,16 @@ class MqttDataSource(private val client: IMqttClient) {
         awaitClose { /* connection lifecycle owned by connect()/disconnect() */ }
     }
 
+    /**
+     * Connects the MQTT client and subscribes to the specified topics.
+     *
+     * @param topics A list of MQTT topics to subscribe to.
+     */
     fun connect(topics: List<String>) {
         val options = MqttConnectOptions().apply {
+            userName = mqttConfig.username
+            password = mqttConfig.password.toCharArray()
+            isAutomaticReconnect = true
             isCleanSession = true
             connectionTimeout = CONNECTION_TIMEOUT_SECONDS
             keepAliveInterval = KEEP_ALIVE_SECONDS
@@ -43,6 +69,13 @@ class MqttDataSource(private val client: IMqttClient) {
         topics.forEach { client.subscribe(it) }
     }
 
+    /**
+     * Publishes a message to a specified MQTT topic.
+     *
+     * @param topic The target MQTT topic.
+     * @param payload The string payload of the message.
+     * @param qos The Quality of Service level (default is 1).
+     */
     fun publish(topic: String, payload: String, qos: Int = DEFAULT_QOS) {
         val message = MqttMessage(payload.toByteArray()).apply {
             this.qos = qos

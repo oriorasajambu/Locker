@@ -30,11 +30,13 @@ class UpdateUserUseCase(
         rawPassword: String,
         referralCode: String? = null
     ): User {
-        return repository.update(id, User(
-            name = name.trim(),
-            email = email.trim().lowercase(),
-            referralCode = referralCode,
-            passwordHash = passwordHasher.hash(rawPassword)
-        )) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+        return repository.update(
+            id, User(
+                name = name.trim(),
+                email = email.trim().lowercase(),
+                referralCode = referralCode,
+                passwordHash = passwordHasher.hash(rawPassword)
+            )
+        ) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
     }
 }

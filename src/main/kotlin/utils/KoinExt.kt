@@ -1,7 +1,6 @@
 package id.minion.utils
 
-import io.ktor.server.routing.Route
-import io.ktor.server.routing.application
+import io.ktor.server.routing.*
 import org.koin.ktor.plugin.koin
 
 /**

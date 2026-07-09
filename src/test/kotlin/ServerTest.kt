@@ -2,6 +2,7 @@ package id.minion
 
 import id.minion.plugin.configureKoin
 import id.minion.plugin.configureRouting
+import id.minion.plugin.configureSecurity
 import id.minion.plugin.configureSerialization
 import io.ktor.client.request.*
 import io.ktor.http.HttpStatusCode
@@ -18,13 +19,19 @@ class ServerTest {
     fun testRootEndpoint() = testApplication {
         // 1. Force Ktor to ignore application.conf / application.yaml
         environment {
-            config = MapApplicationConfig()
+            config = MapApplicationConfig().apply {
+                put("jwt.secret", "test-secret-built-for-testing-purposes-only")
+                put("jwt.issuer", "id.minion")
+                put("jwt.audience", "id.minion-users")
+                put("jwt.realm", "id.minion API")
+            }
         }
 
         // 2. Load ONLY your routing setup
         application {
             configureKoin()          // Initializes DI so your injects don't crash
             configureSerialization() // Keeps content negotiation happy
+            configureSecurity()
             configureRouting()
         }
 

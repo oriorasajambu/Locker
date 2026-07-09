@@ -1,14 +1,10 @@
 package id.minion.plugin
 
 import id.minion.utils.ApiResponse
-import id.minion.utils.respondCatching
-import io.ktor.http.ContentType
-import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.createRouteScopedPlugin
-import io.ktor.server.request.contentType
-import io.ktor.server.request.httpMethod
-import io.ktor.server.response.respond
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.request.*
+import io.ktor.server.response.*
 
 private const val ERROR_PAYLOAD = "error_payload"
 

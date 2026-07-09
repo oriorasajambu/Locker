@@ -8,7 +8,6 @@ import id.minion.domain.usecase.LoginUseCase
 import id.minion.domain.usecase.LogoutUseCase
 import id.minion.domain.usecase.SignUpUseCase
 import id.minion.exception.AppException
-import id.minion.plugin.JsonHeaderValidator
 import id.minion.security.JwtService
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
@@ -34,7 +33,7 @@ fun Route.authRoutes() {
             ) {
                 val request = call.receive<SignUpRequest>()
                 request.validate()
-                val user = signUp(request.name, request.email, request.referralCode,  request.password)
+                val user = signUp(request.name, request.email, request.referralCode, request.password)
                 AuthResponse(token = jwtService.generateToken(user), user = user.toResponse())
             }
         }

@@ -1,10 +1,6 @@
 package id.minion.domain.repository
 
-import id.minion.domain.model.LockAction
-import id.minion.domain.model.LockStateUpdate
-import id.minion.domain.model.LockStatusUpdate
-import id.minion.domain.model.LogRequest
-import id.minion.domain.model.OtpVerificationRequest
+import id.minion.domain.model.*
 import kotlinx.coroutines.flow.SharedFlow
 
 interface LockMessagingRepository {
@@ -14,5 +10,5 @@ interface LockMessagingRepository {
     val statusUpdates: SharedFlow<LockStatusUpdate>
 
     fun connect()
-    suspend fun sendCommand(deviceId: String, action: LockAction)
+    suspend fun sendCommand(deviceId: String, action: LockAction, nonce: Long, cmdKey: String)
 }

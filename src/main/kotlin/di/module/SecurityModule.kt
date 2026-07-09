@@ -3,8 +3,7 @@ package id.minion.di.module
 import id.minion.security.JwtConfig
 import id.minion.security.JwtService
 import id.minion.security.PasswordHasher
-import io.ktor.server.config.ApplicationConfig
-import io.ktor.server.config.tryGetString
+import io.ktor.server.config.*
 import org.koin.dsl.module
 
 fun securityModule(config: ApplicationConfig) = module {

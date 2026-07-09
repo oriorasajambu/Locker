@@ -3,12 +3,10 @@ package id.minion.plugin
 import id.minion.constant.AppConstants
 import id.minion.exception.AppException
 import id.minion.utils.ApiResponse
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.application.Application
-import io.ktor.server.application.install
-import io.ktor.server.application.log
-import io.ktor.server.plugins.statuspages.StatusPages
-import io.ktor.server.response.respond
+import io.ktor.http.*
+import io.ktor.server.application.*
+import io.ktor.server.plugins.statuspages.*
+import io.ktor.server.response.*
 
 /**
  * Extension function on Ktor's Application to configure global status page handling.

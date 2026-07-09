@@ -1,16 +1,8 @@
 package id.minion
 
-import id.minion.plugin.configureCORS
-import id.minion.plugin.configureCallLogging
-import id.minion.plugin.configureDatabase
-import id.minion.plugin.configureKoin
-import id.minion.plugin.configureMqtt
-import id.minion.plugin.configureRouting
-import id.minion.plugin.configureSecurity
-import id.minion.plugin.configureSerialization
-import id.minion.plugin.configureStatusPages
-import io.ktor.server.application.Application
-import io.ktor.server.netty.EngineMain
+import id.minion.plugin.*
+import io.ktor.server.application.*
+import io.ktor.server.netty.*
 
 /**
  * Main entry point for the application.

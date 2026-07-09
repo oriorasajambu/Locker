@@ -21,6 +21,7 @@ data class LockStatusUpdate(
 )
 
 data class OtpVerificationRequest(
+    val userId: Int,
     val deviceId: String,
     val otp: String
 )

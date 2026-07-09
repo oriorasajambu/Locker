@@ -10,7 +10,7 @@ object UserColumn {
     const val REFERRAL_CODE = "referral_code"
     const val REFERRAL_CODE_LENGTH = 50
     const val REFERRED_BY_ID = "referred_by_id"
-    const val MAX_PASSWORD_HASH_LENGTH  = 255
+    const val MAX_PASSWORD_HASH_LENGTH = 255
     const val ROLE = "role"
     const val IS_ACTIVE = "is_active"
     const val CREATED_AT = "created_at"

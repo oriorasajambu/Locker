@@ -32,6 +32,6 @@ class InitiateDevicePairingUseCase(
     }
 
     companion object {
-        private const val PAIRING_WINDOW_MS = 5 * 60 * 1000L // 5-minute pairing window
+        private const val PAIRING_WINDOW_MS = 10 * 60 * 1000L // 5-minute pairing window
     }
 }

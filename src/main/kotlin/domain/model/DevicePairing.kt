@@ -5,6 +5,7 @@ data class DevicePairing(
     val userId: Int,
     val deviceId: String,
     val deviceName: String? = null,
+    val cmdKey: String,
     val isActive: Boolean = true,
     val pairedAt: Long = System.currentTimeMillis()
 )

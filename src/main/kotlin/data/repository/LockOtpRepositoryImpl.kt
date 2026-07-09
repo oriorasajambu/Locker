@@ -4,7 +4,12 @@ import id.minion.data.datasource.OtpRemoteDataSource
 import id.minion.domain.repository.LockOtpRepository
 
 /**
- * Mirrors the original placeholder behavior — always accepts, for now.
+ * Implementation of [LockOtpRepository] that handles OTP verification.
+ *
+ * This implementation delegates the verification and consumption of the OTP
+ * to the [OtpRemoteDataSource].
+ *
+ * @property dataSource The remote data source used for OTP operations.
  */
 class LockOtpRepositoryImpl(
     private val dataSource: OtpRemoteDataSource

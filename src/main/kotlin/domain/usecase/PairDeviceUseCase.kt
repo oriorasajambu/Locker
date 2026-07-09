@@ -8,6 +8,7 @@ import id.minion.domain.repository.DevicePairingMessagingRepository
 import id.minion.domain.repository.DevicePairingRepository
 import id.minion.domain.repository.DevicePairingRequestRepository
 import id.minion.domain.repository.LockLogRepository
+import id.minion.security.CommandSigner
 import java.time.Instant
 
 /**
@@ -37,9 +38,6 @@ class PairDeviceUseCase(
             return
         }
 
-        println("Expires At (Raw): ${pendingRequest.expiresAt}")
-        println("Current Time:     ${System.currentTimeMillis()}")
-        println("Difference (ms):  ${pendingRequest.expiresAt - System.currentTimeMillis()}")
         if (pendingRequest.expiresAt < System.currentTimeMillis()) {
             requestRepository.updateStatus(pendingRequest.id, PairingRequestStatus.EXPIRED)
             log(
@@ -57,13 +55,19 @@ class PairDeviceUseCase(
                 DevicePairing(
                     userId = pendingRequest.userId,
                     deviceId = pendingRequest.deviceId,
-                    deviceName = pendingRequest.deviceName
+                    deviceName = pendingRequest.deviceName,
+                    cmdKey = CommandSigner.generateCmdKey()
                 )
             )
 
         requestRepository.updateStatus(pendingRequest.id, PairingRequestStatus.CONFIRMED)
-        messagingRepository.publishPaired(pairing.deviceId, pairing.userId, pairing.pairedAt)
-        log(event.deviceId, "device_paired", success = true, detail = "userId=${pairing.userId}")
+        messagingRepository.publishPaired(pairing.deviceId, pairing.userId, pairing.pairedAt, pairing.cmdKey)
+        log(
+            event.deviceId,
+            "device_paired",
+            success = true,
+            detail = "userId=${pairing.userId},deviceName=${pairing.deviceName}"
+        )
     }
 
     private suspend fun log(deviceId: String, event: String, success: Boolean, detail: String) {
