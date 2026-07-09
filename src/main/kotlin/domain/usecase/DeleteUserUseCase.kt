@@ -5,9 +5,9 @@ import id.minion.domain.repository.UserRepository
 import id.minion.exception.AppException
 
 /**
- * Use case responsible for deleting a user.
+ * Use case responsible for deleting a user account.
  *
- * It first verifies the existence of the user before attempting deletion.
+ * It ensures the user exists before proceeding with the deletion.
  *
  * @property repository The UserRepository used to interact with the data layer.
  */
@@ -15,7 +15,7 @@ class DeleteUserUseCase(private val repository: UserRepository) {
     /**
      * Executes the user deletion process.
      *
-     * Checks if the user exists by ID. If not found, throws a NotFound exception.
+     * First verifies the existence of the user by ID. If not found, throws a NotFound exception.
      * If found, it calls the repository to delete the user.
      *
      * @param id The ID of the user to delete.

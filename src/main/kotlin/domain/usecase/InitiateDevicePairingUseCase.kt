@@ -5,11 +5,33 @@ import id.minion.domain.repository.DevicePairingRepository
 import id.minion.domain.repository.DevicePairingRequestRepository
 import id.minion.exception.AppException
 
-/** Triggered by the authenticated user tapping "Add Device" in the app. */
+/**
+ * Use case responsible for initiating the device pairing process.
+ *
+ * This is the entry point for a user wanting to pair a new device. It checks for
+ * existing pairings and pending requests to ensure a clean pairing flow.
+ *
+ * @property pairingRepository Repository for retrieving existing device pairings.
+ * @property requestRepository Repository for managing pairing requests.
+ */
 class InitiateDevicePairingUseCase(
     private val pairingRepository: DevicePairingRepository,
     private val requestRepository: DevicePairingRequestRepository
 ) {
+    /**
+     * Initiates a new device pairing request.
+     *
+     * Checks if the device is already paired to the user. It also checks if there is
+     * an existing pending request for the device, ensuring only one pairing attempt
+     * is active at a time.
+     *
+     * @param userId The ID of the user initiating the pairing.
+     * @param deviceId The ID of the device to be paired.
+     * @param deviceName The optional name of the device.
+     * @return The created DevicePairingRequest object.
+     * @throws AppException.Conflict if the device is already paired to the user.
+     * @throws AppException.Conflict if the device is currently being paired by another user.
+     */
     suspend operator fun invoke(userId: Int, deviceId: String, deviceName: String?): DevicePairingRequest {
         pairingRepository.findByUserAndDevice(userId, deviceId)?.let {
             throw AppException.Conflict("You have already paired device '$deviceId'")
@@ -32,6 +54,6 @@ class InitiateDevicePairingUseCase(
     }
 
     companion object {
-        private const val PAIRING_WINDOW_MS = 10 * 60 * 1000L // 5-minute pairing window
+        private const val PAIRING_WINDOW_MS = 10 * 60 * 1000L // 10 minutes pairing window
     }
 }

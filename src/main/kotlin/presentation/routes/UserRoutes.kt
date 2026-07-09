@@ -14,21 +14,11 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
-private const val ID = "id"
-private const val GET_ALL_USERS = "GetAllUsers"
-private const val GET_USERS_PAGED = "GetUsersPaged"
-private const val GET_USER_BY_ID = "GetUserById"
-private const val UPDATE_USER = "UpdateUser"
-private const val DELETE_USER = "DeleteUser"
-private const val CREATE_OTP = "CreateOtp"
-
 /**
  * Defines the routing logic for user-related API endpoints.
  *
- * This function sets up all the routes for user management, including
- * fetching, creating, updating, and deleting users.
- *
- * @return A Ktor Route object containing the user routes.
+ * This function sets up routes for user management, including
+ * fetching, creating, updating, and deleting users, all protected by JWT authentication.
  */
 fun Route.userRoutes() {
     // Resolve at route-setup time — once per server start, not per request
@@ -48,7 +38,7 @@ fun Route.userRoutes() {
              * @return A list of all users in response format.
              */
             get {
-                call.respondCatching(payloadName = GET_ALL_USERS) {
+                call.respondCatching(payloadName = "GetAllUsers") {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     getAllUsers(userId).map { it.toResponse() }
                 }
@@ -59,10 +49,10 @@ fun Route.userRoutes() {
              *
              * Endpoint: `/api/v1/users/paged?page={page}&limit={limit}`
              *
-             * @return A PagedResponse containing the list of users and pagination metadata.
+             * @return A {@link PagedResponse} containing the list of users and pagination metadata.
              */
             get("/paged") {
-                call.respondCatching(payloadName = GET_USERS_PAGED) {
+                call.respondCatching(payloadName = "GetAllUsersPaged") {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_PAGE
@@ -77,19 +67,29 @@ fun Route.userRoutes() {
              *
              * Endpoint: `/api/v1/users/{id}`
              *
+             * @param id The ID of the user to retrieve.
              * @return The requested user in response format.
              * @throws AppException.BadRequest if the ID is not a valid integer.
              */
             get("/{id}") {
-                call.respondCatching(payloadName = GET_USER_BY_ID) {
+                call.respondCatching(payloadName = "GetUserById") {
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     getUserById(id).toResponse()
                 }
             }
 
+            /**
+             * Handles OTP request creation for a device.
+             *
+             * Endpoint: `POST /api/v1/users/otp`
+             *
+             * @param request The OTP request data containing the device ID.
+             * @return An {@link OtpResponse} containing the generated OTP.
+             * @throws AppException.NotFound if the device is not paired to the user.
+             */
             post("/otp") {
-                call.respondCatching(payloadName = CREATE_OTP) {
+                call.respondCatching(payloadName = "CreateOtp") {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val request = call.receive<OtpRequest>()
                     request.validate()
@@ -98,9 +98,9 @@ fun Route.userRoutes() {
             }
 
             /**
-             * Handles PUT requests to update an existing user.
+             * Handles updating an existing user's profile and credentials.
              *
-             * Endpoint: `/api/v1/users/{id}`
+             * Endpoint: `PUT /api/v1/users/{id}`
              *
              * @param id The ID of the user to update.
              * @param request The user data containing the updated information.
@@ -108,7 +108,7 @@ fun Route.userRoutes() {
              * @throws AppException.BadRequest if the ID or request payload is invalid.
              */
             put("/{id}") {
-                call.respondCatching(payloadName = UPDATE_USER) {
+                call.respondCatching(payloadName = "UpdateUser") {
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     val request = call.receive<UpdateUserRequest>()
@@ -124,16 +124,16 @@ fun Route.userRoutes() {
             }
 
             /**
-             * Handles DELETE requests to remove a user by ID.
+             * Handles deleting a user by ID.
              *
-             * Endpoint: `/api/v1/users/{id}`
+             * Endpoint: `DELETE /api/v1/users/{id}`
              *
              * @param id The ID of the user to delete.
              * @return A successful response (HTTP 200 OK) with no content.
-             * @throws AppException.BadRequest if the ID is not a valid integer.
+             * @throws AppException.NotFound if the user does not exist.
              */
             delete("/{id}") {
-                call.respondCatching(payloadName = DELETE_USER) {
+                call.respondCatching(payloadName = "DeleteUser") {
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     deleteUser(id)

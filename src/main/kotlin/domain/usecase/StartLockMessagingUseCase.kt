@@ -6,8 +6,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 
 /**
- * The business rule that used to live inside MqttService:
- * an OTP request comes in → verify it → respond with unlock or deny.
+ * The central messaging handler use case.
+ *
+ * This use case acts as the main listener for all real-time events from the messaging system
+ * (logs, state updates, OTP requests, pairing completions) and orchestrates the corresponding
+ * business logic.
+ *
+ * @property repository The LockMessagingRepository providing access to event streams.
+ * @property devicePairRepository Repository for retrieving device pairing information.
+ * @property otpRepository Repository for verifying OTPs.
+ * @property logRepository Repository for persisting log requests.
+ * @property devicePairingMessagingRepository Repository for handling pairing completion events.
+ * @property pairDevice The use case responsible for finalizing a pairing.
  */
 class StartLockMessagingUseCase(
     private val repository: LockMessagingRepository,
@@ -17,6 +27,14 @@ class StartLockMessagingUseCase(
     private val devicePairingMessagingRepository: DevicePairingMessagingRepository,
     private val pairDevice: PairDeviceUseCase
 ) {
+    /**
+     * Starts the event collection and processing loops.
+     *
+     * This method launches concurrent coroutines to listen to various SharedFlows
+     * and executes the necessary business logic upon receiving an event.
+     *
+     * @return A scope that manages the lifecycle of the listening coroutines.
+     */
     suspend fun execute() = supervisorScope {
 
         launch {

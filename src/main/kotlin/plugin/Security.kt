@@ -10,6 +10,14 @@ import io.ktor.server.auth.jwt.*
 import io.ktor.server.response.*
 import org.koin.ktor.ext.inject
 
+/**
+ * Configures the security features of the application, primarily JWT authentication.
+ *
+ * This function installs the Ktor Authentication feature and configures a JWT
+ * authentication provider. It uses the {@link JwtService} for token verification
+ * and the {@link TokenBlacklistRepository} to ensure revoked tokens (e.g., after logout)
+ * are rejected.
+ */
 fun Application.configureSecurity() {
     val jwtService: JwtService by inject()
     val tokenBlacklistRepository: TokenBlacklistRepository by inject()

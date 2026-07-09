@@ -8,12 +8,21 @@ import kotlin.text.HexFormat
 import kotlin.text.lowercase
 import kotlin.text.toHexString
 
+/**
+ * Utility object for generating and signing cryptographic commands.
+ *
+ * This object is used to create secure, verifiable keys and signatures
+ * for device commands, ensuring that only authorized clients can send
+ * commands to the devices.
+ */
 object CommandSigner {
     private val secureRandom = SecureRandom()
 
     /**
      * Generates a 32-byte (256-bit) cryptographically secure random key
      * and returns it as a 64-character lowercase hex string.
+     *
+     * @return The generated command key string.
      */
     @OptIn(ExperimentalStdlibApi::class)
     fun generateCmdKey(): String {
@@ -23,7 +32,14 @@ object CommandSigner {
     }
 
     /**
-     * Computes HMAC-SHA256(cmdKey, action + "|" + nonce)
+     * Computes the HMAC-SHA256 signature for a given command.
+     *
+     * The signature is calculated using the command key, the action, and a nonce.
+     *
+     * @param cmdKey The secret key used for signing.
+     * @param action The command action (e.g., "LOCK", "UNLOCK").
+     * @param nonce A unique, time-based number to prevent replay attacks.
+     * @return The hexadecimal string representation of the computed signature.
      */
     @OptIn(ExperimentalStdlibApi::class)
     fun signCommand(cmdKey: String, action: String, nonce: Long): String {

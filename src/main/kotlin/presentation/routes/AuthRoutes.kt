@@ -18,6 +18,12 @@ import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
+/**
+ * Defines the routing logic for authentication endpoints.
+ *
+ * This function sets up routes for user sign-up, login, and logout,
+ * handling token generation and validation.
+ */
 fun Route.authRoutes() {
     val signUp = inject<SignUpUseCase>()
     val login = inject<LoginUseCase>()
@@ -25,7 +31,15 @@ fun Route.authRoutes() {
     val jwtService = inject<JwtService>()
 
     route("/auth") {
-        // POST /api/v1/auth/signup
+        /**
+         * Handles user sign-up.
+         *
+         * Endpoint: `POST /api/v1/auth/signup`
+         *
+         * @param request The sign-up data containing name, email, password, and optional referral code.
+         * @return An {@link AuthResponse} containing the generated JWT token and user details.
+         * @throws AppException.Conflict if the email is already registered.
+         */
         post("/signup") {
             call.respondCatching(
                 payloadName = "SignUp",
@@ -38,7 +52,15 @@ fun Route.authRoutes() {
             }
         }
 
-        // POST /api/v1/auth/login
+        /**
+         * Handles user login.
+         *
+         * Endpoint: `POST /api/v1/auth/login`
+         *
+         * @param request The login data containing email and password.
+         * @return An {@link AuthResponse} containing the generated JWT token and user details.
+         * @throws AppException.Unauthorized if the email or password is incorrect.
+         */
         post("/login") {
             call.respondCatching(payloadName = "Login") {
                 val request = call.receive<LoginRequest>()
@@ -48,6 +70,17 @@ fun Route.authRoutes() {
             }
         }
 
+        /**
+         * Handles user logout and token revocation.
+         *
+         * Endpoint: `POST /api/v1/auth/logout`
+         *
+         * This route requires a valid JWT token. It extracts the JTI claim and
+         * revokes the token using the {@link LogoutUseCase}.
+         *
+         * @return A successful response (HTTP 200 OK) with no content.
+         * @throws AppException.BadRequest if the token is missing JTI or expiry information.
+         */
         authenticate("auth-jwt") {
             post("/logout") {
                 call.respondCatching(payloadName = "Logout") {

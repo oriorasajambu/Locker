@@ -14,6 +14,14 @@ import org.eclipse.paho.client.mqttv3.MqttClient
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence
 import org.koin.dsl.module
 
+/**
+ * Configuration data class for MQTT connection parameters.
+ *
+ * @property brokerUrl The URL of the MQTT broker.
+ * @property clientId The unique client ID for the MQTT connection.
+ * @property username The username for MQTT authentication.
+ * @property password The password for MQTT authentication.
+ */
 data class MqttConfig(
     val brokerUrl: String,
     val clientId: String,
@@ -21,6 +29,12 @@ data class MqttConfig(
     val password: String
 )
 
+/**
+ * Koin module for providing MQTT-related dependencies.
+ *
+ * This module configures and provides the MQTT client, the configuration object,
+ * the data source for raw MQTT messages, and a shared flow of incoming messages.
+ */
 val mqttModule = module {
     single {
         val config = get<ApplicationConfig>()
@@ -41,4 +55,3 @@ val mqttModule = module {
         get<MqttDataSource>().observeMessages().shareIn(get(), SharingStarted.Eagerly, replay = 0)
     }
 }
-

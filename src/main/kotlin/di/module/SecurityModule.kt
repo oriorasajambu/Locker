@@ -6,6 +6,14 @@ import id.minion.security.PasswordHasher
 import io.ktor.server.config.*
 import org.koin.dsl.module
 
+/**
+ * Koin module for providing security-related dependencies.
+ *
+ * This module configures and provides the JWT configuration, the JWT service,
+ * and the password hashing utility.
+ *
+ * @param config The application configuration object containing security properties.
+ */
 fun securityModule(config: ApplicationConfig) = module {
     single {
         JwtConfig(

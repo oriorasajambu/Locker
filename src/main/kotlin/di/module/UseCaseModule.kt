@@ -3,6 +3,12 @@ package id.minion.di.module
 import id.minion.domain.usecase.*
 import org.koin.dsl.module
 
+/**
+ * Koin module for providing all application use cases.
+ *
+ * This module defines the factory and singleton scopes for business logic components,
+ * depending on various repositories and services.
+ */
 val useCaseModule = module {
     factory { SignUpUseCase(repository = get(), passwordHasher = get()) }
     factory { LoginUseCase(repository = get(), passwordHasher = get()) }

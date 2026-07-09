@@ -12,8 +12,16 @@ import id.minion.security.CommandSigner
 import java.time.Instant
 
 /**
- * The ONLY entry point that finalizes a pairing. Triggered exclusively by
- * [DevicePairingMessagingRepository.pairingCompletions] — never called from a route.
+ * Use case responsible for finalizing a device pairing process.
+ *
+ * This use case is designed to be triggered by the real-time stream of pairing completion events.
+ * It handles the business logic of confirming the pairing, creating the pairing record,
+ * and logging the event.
+ *
+ * @property pairingRepository Repository for managing DevicePairing records.
+ * @property requestRepository Repository for managing DevicePairingRequest records.
+ * @property messagingRepository Repository for publishing pairing completion events.
+ * @property logRepository Repository for logging pairing events.
  */
 class PairDeviceUseCase(
     private val pairingRepository: DevicePairingRepository,
@@ -21,6 +29,14 @@ class PairDeviceUseCase(
     private val messagingRepository: DevicePairingMessagingRepository,
     private val logRepository: LockLogRepository
 ) {
+    /**
+     * Executes the pairing finalization logic based on a completion event.
+     *
+     * This method is idempotent and handles various failure scenarios (e.g., no pending request,
+     * expired request, or device already paired).
+     *
+     * @param event The PairingCompletionEvent received from the messaging system.
+     */
     suspend operator fun invoke(event: PairingCompletionEvent) {
         if (!event.success) {
             log(event.deviceId, "pairing_failed", success = false, detail = event.detail ?: "Device reported failure")
@@ -70,6 +86,14 @@ class PairDeviceUseCase(
         )
     }
 
+    /**
+     * Helper function to log events to the LockLogRepository.
+     *
+     * @param deviceId The ID of the device involved.
+     * @param event The name of the event.
+     * @param success Whether the event was successful.
+     * @param detail Additional details about the event.
+     */
     private suspend fun log(deviceId: String, event: String, success: Boolean, detail: String) {
         logRepository.insert(
             LogRequest(

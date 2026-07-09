@@ -6,7 +6,7 @@ import id.minion.utils.PageRequest
 import id.minion.utils.PagedResponse
 
 /**
- * Use case responsible for retrieving a list of users.
+ * Use case responsible for retrieving user lists.
  *
  * Provides methods for fetching all users or fetching users with pagination.
  *
@@ -16,6 +16,7 @@ class GetAllUsersUseCase(private val repository: UserRepository) {
     /**
      * Retrieves all users without pagination.
      *
+     * @param id The ID parameter (kept for signature consistency).
      * @return A list of all users.
      */
     suspend operator fun invoke(id: Int): List<User> = repository.findAll(id)
@@ -23,6 +24,7 @@ class GetAllUsersUseCase(private val repository: UserRepository) {
     /**
      * Retrieves a paginated list of users.
      *
+     * @param id The ID parameter (kept for signature consistency).
      * @param page The page number to retrieve (1-based).
      * @param limit The number of items per page.
      * @return A PagedResponse containing the list of users and pagination metadata.

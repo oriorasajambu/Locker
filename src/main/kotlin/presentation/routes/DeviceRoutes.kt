@@ -16,12 +16,26 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
+/**
+ * Defines the routing logic for device-related API endpoints.
+ *
+ * This function sets up routes for managing paired devices, including
+ * listing all devices and initiating the pairing process for a new device.
+ */
 fun Route.deviceRoutes() {
     val getAllDevices = inject<GetAllPairedDeviceUseCase>()
     val initiatePairing = inject<InitiateDevicePairingUseCase>()
 
     route("/devices") {
         authenticate("auth-jwt") {
+            /**
+             * Handles GET requests to retrieve all devices paired to the authenticated user.
+             *
+             * Endpoint: `/api/v1/devices`
+             *
+             * @return A list of {@link DevicePairing} objects in response format.
+             * @throws AppException.NotFound if the user ID cannot be determined from the token.
+             */
             get {
                 call.respondCatching(payloadName = "GetDevices") {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
@@ -29,7 +43,19 @@ fun Route.deviceRoutes() {
                 }
             }
 
-            // POST /api/v1/devices/pair/initiate — records intent only, does NOT pair
+            /**
+             * Initiates the device pairing process for a new device.
+             *
+             * This endpoint records the user's intent to pair a device. It does not complete the pairing;
+             * completion is handled asynchronously via messaging events.
+             *
+             * Endpoint: `POST /api/v1/devices/pair/initiate`
+             *
+             * @param request The pairing request containing the device ID and optional device name.
+             * @return An {@link InitiateDevicePairingRequest} response containing the pairing request details.
+             * @throws AppException.Conflict if the device is already paired or currently being paired by another user.
+             * @throws AppException.NotFound if the user ID cannot be determined from the token.
+             */
             post("/pair/initiate") {
                 call.respondCatching(
                     payloadName = "InitiateDevicePairing",

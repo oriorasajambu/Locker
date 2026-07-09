@@ -6,7 +6,7 @@ import id.minion.domain.repository.UserRepository
 import id.minion.exception.AppException
 
 /**
- * Use case responsible for retrieving a user by their ID.
+ * Use case responsible for retrieving a single user by their ID.
  *
  * @property repository The UserRepository used to interact with the data layer.
  */

@@ -11,11 +11,27 @@ import io.ktor.server.request.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
 
+/**
+ * Defines the routing logic for sending lock commands to devices.
+ *
+ * This function sets up the endpoint that allows an authenticated user to send
+ * a lock or unlock command to a paired device.
+ */
 fun Route.lockCommandRoutes() {
     val sendLockCommandUseCase by inject<SendLockCommandUseCase>()
 
     authenticate("auth-jwt") {
         route("/locks/command") {
+            /**
+             * Sends a lock command to a specific device.
+             *
+             * Endpoint: `POST /api/v1/locks/command`
+             *
+             * @param request The command request containing the device ID and action.
+             * @return A map indicating successful command publication.
+             * @throws AppException.NotFound if the user ID cannot be determined from the token.
+             * @throws AppException.BadRequest if the device is not paired to the user.
+             */
             post {
                 call.respondCatching {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
