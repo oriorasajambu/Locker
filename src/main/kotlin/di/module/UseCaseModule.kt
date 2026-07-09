@@ -40,5 +40,5 @@ val useCaseModule = module {
         )
     }
     single { SendLockCommandUseCase(devicePairRepository = get(), repository = get()) }
-    factory { CreateOtpUseCase(repository = get(), devicePairingRepository = get()) }
+    factory { CreateOtpUseCase(repository = get(), devicePairRepository = get()) }
 }

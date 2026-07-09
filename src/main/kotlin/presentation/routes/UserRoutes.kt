@@ -14,6 +14,8 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
+private const val ID = "id"
+
 /**
  * Defines the routing logic for user-related API endpoints.
  *
