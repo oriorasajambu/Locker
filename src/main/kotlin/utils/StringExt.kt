@@ -1,5 +1,6 @@
 package id.minion.utils
 
+import id.minion.domain.model.UserRole
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
@@ -16,6 +17,12 @@ fun String.isValidEmail(): Boolean {
 
 val ApplicationCall.userId: Int?
     get() = principal<JWTPrincipal>()?.payload?.getClaim("userId")?.asInt()
+
+val ApplicationCall.role: UserRole
+    get() = UserRole.valueOf(principal<JWTPrincipal>()?.payload?.getClaim("role")?.asString().orEmpty())
+
+val ApplicationCall.referredById: Int?
+    get() = principal<JWTPrincipal>()?.payload?.getClaim("referral_id")?.asInt()
 
 fun generateUUIDReferral(): String {
     return UUID.randomUUID().toString().replace("-", "").take(12).uppercase()

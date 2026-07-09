@@ -4,11 +4,14 @@ import id.minion.constant.AppConstants
 import id.minion.data.dto.InitiateDevicePairingRequest
 import id.minion.data.dto.toResponse
 import id.minion.data.mapper.toResponse
+import id.minion.domain.model.UserRole
 import id.minion.domain.usecase.GetAllPairedDeviceUseCase
 import id.minion.domain.usecase.InitiateDevicePairingUseCase
 import id.minion.exception.AppException
 import id.minion.utils.inject
+import id.minion.utils.referredById
 import id.minion.utils.respondCatching
+import id.minion.utils.role
 import id.minion.utils.userId
 import id.minion.utils.validation.validate
 import io.ktor.http.*
@@ -38,7 +41,9 @@ fun Route.deviceRoutes() {
              */
             get {
                 call.respondCatching(payloadName = "GetDevices") {
-                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    val userId = call.referredById
+                        ?: call.userId
+                        ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     getAllDevices(userId).toResponse()
                 }
             }
@@ -61,6 +66,7 @@ fun Route.deviceRoutes() {
                     payloadName = "InitiateDevicePairing",
                     successStatus = HttpStatusCode.Accepted // 202 — pairing is async now
                 ) {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val request = call.receive<InitiateDevicePairingRequest>()
                     request.validate()

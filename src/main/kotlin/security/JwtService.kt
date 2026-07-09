@@ -40,6 +40,7 @@ class JwtService(val config: JwtConfig) {
         .withClaim("userId", user.id)
         .withClaim("email", user.email)
         .withClaim("role", user.role.name)
+        .withClaim("referral_id", user.referredById)
         .withExpiresAt(Date(System.currentTimeMillis() + config.expiresInMs))
         .sign(Algorithm.HMAC256(config.secret))
 }

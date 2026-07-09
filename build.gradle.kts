@@ -36,7 +36,6 @@ dependencies {
     implementation(libs.ktor.server.auth)
     implementation(libs.ktor.server.auth.jwt)
 
-
     // Ktor Client (for calling external APIs)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
@@ -68,6 +67,9 @@ dependencies {
     // Documentation
     implementation(libs.ktor.server.openapi)
     implementation(libs.ktor.server.swagger)
+
+    // Ktor Caffeine
+    implementation(libs.ktor.caffeine)
 
     // Testing
     testImplementation(libs.ktor.server.test.host)

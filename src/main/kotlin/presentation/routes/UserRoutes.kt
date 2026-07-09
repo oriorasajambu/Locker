@@ -4,10 +4,12 @@ import id.minion.constant.AppConstants
 import id.minion.data.dto.OtpRequest
 import id.minion.data.dto.UpdateUserRequest
 import id.minion.data.dto.toResponse
+import id.minion.domain.model.UserRole
 import id.minion.domain.usecase.*
 import id.minion.exception.AppException
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
+import id.minion.utils.role
 import id.minion.utils.userId
 import id.minion.utils.validation.validate
 import io.ktor.server.auth.*
@@ -41,6 +43,7 @@ fun Route.userRoutes() {
              */
             get {
                 call.respondCatching(payloadName = "GetAllUsers") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     getAllUsers(userId).map { it.toResponse() }
                 }
@@ -55,6 +58,7 @@ fun Route.userRoutes() {
              */
             get("/paged") {
                 call.respondCatching(payloadName = "GetAllUsersPaged") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val page = call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_PAGE
@@ -75,6 +79,7 @@ fun Route.userRoutes() {
              */
             get("/{id}") {
                 call.respondCatching(payloadName = "GetUserById") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     getUserById(id).toResponse()
@@ -92,6 +97,7 @@ fun Route.userRoutes() {
              */
             post("/otp") {
                 call.respondCatching(payloadName = "CreateOtp") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val request = call.receive<OtpRequest>()
                     request.validate()
@@ -111,6 +117,7 @@ fun Route.userRoutes() {
              */
             put("/{id}") {
                 call.respondCatching(payloadName = "UpdateUser") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     val request = call.receive<UpdateUserRequest>()
@@ -136,6 +143,7 @@ fun Route.userRoutes() {
              */
             delete("/{id}") {
                 call.respondCatching(payloadName = "DeleteUser") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     deleteUser(id)

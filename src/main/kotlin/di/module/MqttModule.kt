@@ -2,6 +2,7 @@ package id.minion.di.module
 
 import id.minion.data.datasource.MqttDataSource
 import id.minion.data.datasource.RawMqttMessage
+import id.minion.security.MqttTrafficController.filterPublishAbuse
 import io.ktor.server.config.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +53,9 @@ val mqttModule = module {
     single<MqttDataSource> { MqttDataSource(mqttConfig = get(), client = get()) }
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
     single<SharedFlow<RawMqttMessage>> {
-        get<MqttDataSource>().observeMessages().shareIn(get(), SharingStarted.Eagerly, replay = 0)
+        get<MqttDataSource>()
+            .observeMessages()
+            .filterPublishAbuse()
+            .shareIn(get(), SharingStarted.Eagerly, replay = 0)
     }
 }
