@@ -70,7 +70,7 @@ fun Route.deviceRoutes() {
                     val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val request = call.receive<InitiateDevicePairingRequest>()
                     request.validate()
-                    initiatePairing(userId, request.deviceId, request.deviceName).toResponse()
+                    initiatePairing(userId, request.deviceId, request.deviceName, request.pin).toResponse()
                 }
             }
         }
