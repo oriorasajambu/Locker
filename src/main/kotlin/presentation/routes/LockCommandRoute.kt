@@ -7,6 +7,7 @@ import id.minion.exception.AppException
 import id.minion.utils.referredById
 import id.minion.utils.respondCatching
 import id.minion.utils.userId
+import id.minion.utils.validation.validate
 import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
@@ -39,6 +40,7 @@ fun Route.lockCommandRoutes() {
                         ?: call.userId
                         ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val request = call.receive<DeviceCommandRequest>()
+                    request.validate()
                     sendLockCommandUseCase(userId, request.deviceId, request.action)
                     mapOf("status" to "Command published successfully")
                 }

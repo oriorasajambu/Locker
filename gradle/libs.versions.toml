@@ -65,4 +65,3 @@ ktor-caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine", ve
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-ktor = { id = "io.ktor.plugin", version = "2.3.12" }
