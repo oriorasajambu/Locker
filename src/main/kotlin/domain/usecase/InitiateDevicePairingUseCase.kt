@@ -1,9 +1,11 @@
 package id.minion.domain.usecase
 
 import id.minion.data.dto.DevicePairingRequest
+import id.minion.domain.repository.DevicePairingMessagingRepository
 import id.minion.domain.repository.DevicePairingRepository
 import id.minion.domain.repository.DevicePairingRequestRepository
 import id.minion.exception.AppException
+import id.minion.security.CommandSigner
 
 /**
  * Use case responsible for initiating the device pairing process.
@@ -16,7 +18,8 @@ import id.minion.exception.AppException
  */
 class InitiateDevicePairingUseCase(
     private val pairingRepository: DevicePairingRepository,
-    private val requestRepository: DevicePairingRequestRepository
+    private val requestRepository: DevicePairingRequestRepository,
+    private val messagingRepository: DevicePairingMessagingRepository,
 ) {
     /**
      * Initiates a new device pairing request.
@@ -32,7 +35,12 @@ class InitiateDevicePairingUseCase(
      * @throws AppException.Conflict if the device is already paired to the user.
      * @throws AppException.Conflict if the device is currently being paired by another user.
      */
-    suspend operator fun invoke(userId: Int, deviceId: String, deviceName: String?): DevicePairingRequest {
+    suspend operator fun invoke(
+        userId: Int,
+        deviceId: String,
+        deviceName: String?,
+        pin: String
+    ): DevicePairingRequest {
         pairingRepository.findByUserAndDevice(userId, deviceId)?.let {
             throw AppException.Conflict("You have already paired device '$deviceId'")
         }
@@ -43,11 +51,22 @@ class InitiateDevicePairingUseCase(
             }
         }
 
+        val cmdKey = CommandSigner.generateCmdKey()
+        messagingRepository.publishPaired(
+            deviceId,
+            userId,
+            System.currentTimeMillis(),
+            cmdKey,
+            pin
+        )
+
         return requestRepository.create(
             DevicePairingRequest(
                 userId = userId,
                 deviceId = deviceId,
                 deviceName = deviceName?.trim(),
+                pin = pin,
+                cmdKey = cmdKey,
                 expiresAt = System.currentTimeMillis() + PAIRING_WINDOW_MS
             )
         )

@@ -9,7 +9,9 @@ object DevicePairingColumn {
     const val CMD_KEY = "cmd_key"
     const val IS_ACTIVE = "is_active"
     const val PAIRED_AT = "paired_at"
+    const val PIN = "pin"
     const val MAX_DEVICE_ID_LENGTH = 64
     const val MAX_DEVICE_NAME_LENGTH = 100
     const val MAX_CMD_KEY_LENGTH = 64
+    const val MAX_PIN_LENGTH = 8
 }

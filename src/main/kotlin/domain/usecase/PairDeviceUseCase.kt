@@ -26,7 +26,6 @@ import java.time.Instant
 class PairDeviceUseCase(
     private val pairingRepository: DevicePairingRepository,
     private val requestRepository: DevicePairingRequestRepository,
-    private val messagingRepository: DevicePairingMessagingRepository,
     private val logRepository: LockLogRepository
 ) {
     /**
@@ -72,12 +71,12 @@ class PairDeviceUseCase(
                     userId = pendingRequest.userId,
                     deviceId = pendingRequest.deviceId,
                     deviceName = pendingRequest.deviceName,
-                    cmdKey = CommandSigner.generateCmdKey()
+                    pin = pendingRequest.pin,
+                    cmdKey = pendingRequest.cmdKey
                 )
             )
 
         requestRepository.updateStatus(pendingRequest.id, PairingRequestStatus.CONFIRMED)
-        messagingRepository.publishPaired(pairing.deviceId, pairing.userId, pairing.pairedAt, pairing.cmdKey)
         log(
             event.deviceId,
             "device_paired",

@@ -50,20 +50,31 @@ class DevicePairingMessagingRepositoryImpl(
      * @param pairedAt The timestamp when the pairing occurred.
      * @throws Exception if the MQTT publishing fails.
      */
-    override suspend fun publishPaired(deviceId: String, userId: Int, pairedAt: Long, cmdKey: String) =
-        withContext(Dispatchers.IO) {
-            dataSource.publish(
-                topic = AppConstants.Topic.PUBLISH_TOPIC_PAIRING.format(deviceId),
-                payload = Json.encodeToString(
-                    DevicePairedPayload.serializer(),
-                    DevicePairedPayload(true, userId, pairedAt, cmdKey)
-                )
+    override suspend fun publishPaired(
+        deviceId: String,
+        userId: Int,
+        pairedAt: Long,
+        cmdKey: String,
+        pin: String
+    ) = withContext(Dispatchers.IO) {
+        dataSource.publish(
+            topic = AppConstants.Topic.PUBLISH_TOPIC_PAIRING.format(deviceId),
+            payload = Json.encodeToString(
+                DevicePairedPayload.serializer(),
+                DevicePairedPayload(true, userId, pairedAt, cmdKey, pin)
             )
-        }
+        )
+    }
 }
 
 /**
  * Internal data class representing the payload published when a device pairing is completed.
  */
 @Serializable
-private data class DevicePairedPayload(val paired: Boolean, val userId: Int, val pairedAt: Long, val cmdKey: String)
+private data class DevicePairedPayload(
+    val paired: Boolean,
+    val userId: Int,
+    val pairedAt: Long,
+    val cmdKey: String,
+    val pin: String,
+)

@@ -26,6 +26,7 @@ object DevicePairingTable : Table(DevicePairingColumn.DEVICE_PAIRINGS) {
     val deviceName = varchar(DevicePairingColumn.DEVICE_NAME, DevicePairingColumn.MAX_DEVICE_NAME_LENGTH).nullable()
     val cmdKey = varchar(DevicePairingColumn.CMD_KEY, DevicePairingColumn.MAX_CMD_KEY_LENGTH)
     val isActive = bool(DevicePairingColumn.IS_ACTIVE).default(true)
+    val pin = varchar(DevicePairingColumn.PIN, DevicePairingColumn.MAX_PIN_LENGTH)
     val pairedAt = datetime(DevicePairingColumn.PAIRED_AT)
 
     override val primaryKey = PrimaryKey(id)

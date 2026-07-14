@@ -1,5 +1,6 @@
 package id.minion.data.dto
 
+import id.minion.constant.AppConstants
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator
 import kotlinx.serialization.Serializable
@@ -23,11 +24,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class InitiateDevicePairingRequest(
     val deviceId: String,
-    val deviceName: String? = null
+    val deviceName: String? = null,
+    val pin: String
 ) : Validatable {
     override fun Validator.rules() {
-        rule("deviceId", deviceId.isNotBlank()) { "cannot be blank" }
-        rule("deviceId", deviceId.length <= 64) { "cannot exceed 64 characters" }
+        rule("deviceId", deviceId.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule("deviceId", deviceId.length <= 64) { AppConstants.Message.EXCEED_CHAR_MESSAGE.format(64) }
+        rule("deviceName", deviceName == null || deviceName.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule("pin", pin.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule("pin", pin.length >= 6) { AppConstants.Message.MINIMUM_CHAR_MESSAGE.format(6) }
+        rule("pin", pin.length <= 8) { AppConstants.Message.EXCEED_CHAR_MESSAGE.format(8) }
     }
 }
 

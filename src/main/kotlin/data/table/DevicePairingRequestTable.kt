@@ -27,6 +27,8 @@ object DevicePairingRequestTable : Table(DevicePairingRequestColumn.DEVICE_PAIRI
     val deviceId = varchar(DevicePairingRequestColumn.DEVICE_ID, DevicePairingRequestColumn.MAX_DEVICE_ID_LENGTH)
     val deviceName =
         varchar(DevicePairingRequestColumn.DEVICE_NAME, DevicePairingRequestColumn.MAX_DEVICE_NAME_LENGTH).nullable()
+    val pin = varchar(DevicePairingRequestColumn.PIN, DevicePairingRequestColumn.MAX_PIN_LENGTH)
+    val cmdKey = varchar(DevicePairingRequestColumn.CMD_KEY, DevicePairingRequestColumn.MAX_CMD_KEY_LENGTH)
     val status = enumerationByName(
         DevicePairingRequestColumn.STATUS,
         DevicePairingRequestColumn.MAX_STATUS_LENGTH,

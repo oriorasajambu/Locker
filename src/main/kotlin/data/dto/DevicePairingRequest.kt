@@ -20,6 +20,8 @@ data class DevicePairingRequest(
     val userId: Int,
     val deviceId: String,
     val deviceName: String? = null,
+    val pin: String,
+    val cmdKey: String,
     val status: PairingRequestStatus = PairingRequestStatus.PENDING,
     val requestedAt: Long = System.currentTimeMillis(),
     val expiresAt: Long

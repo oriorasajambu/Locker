@@ -22,5 +22,11 @@ interface DevicePairingMessagingRepository {
      * @param pairedAt The timestamp of the pairing event.
      * @param cmdKey The command key associated with the pairing.
      */
-    suspend fun publishPaired(deviceId: String, userId: Int, pairedAt: Long, cmdKey: String)
+    suspend fun publishPaired(
+        deviceId: String,
+        userId: Int,
+        pairedAt: Long,
+        cmdKey: String,
+        pin: String,
+    )
 }

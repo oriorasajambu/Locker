@@ -19,13 +19,16 @@ val useCaseModule = module {
     factory { UpdateUserUseCase(repository = get(), passwordHasher = get()) }
     factory { DeleteUserUseCase(repository = get()) }
 
-    factory { InitiateDevicePairingUseCase(pairingRepository = get(), requestRepository = get()) }
+    factory { InitiateDevicePairingUseCase(
+        pairingRepository = get(),
+        requestRepository = get(),
+        messagingRepository = get()
+    ) }
     factory { GetAllPairedDeviceUseCase(repository = get()) }
     factory {
         PairDeviceUseCase(
             pairingRepository = get(),
             requestRepository = get(),
-            messagingRepository = get(),
             logRepository = get()
         )
     }
