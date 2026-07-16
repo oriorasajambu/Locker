@@ -1,6 +1,10 @@
 build/
 .gradle/
-.idea/
+.idea/*
+!.idea/runConfigurations/
 .agents/
 out/
 /.kotlin
+
+# Local secrets — never commit
+.env

@@ -23,6 +23,26 @@ ktor {
 kotlin {
     jvmToolchain(17)
 }
+
+/**
+ * Loads key=value pairs from a local, gitignored `.env` file (if present) into the
+ * `run` task's environment. application.yaml resolves these via ${VAR:default}.
+ * Values already set in the real environment take precedence over the file.
+ */
+tasks.named<JavaExec>("run") {
+    val envFile = rootProject.file(".env")
+    if (envFile.exists()) {
+        envFile.readLines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+            .forEach { line ->
+                val (key, value) = line.split("=", limit = 2)
+                if (System.getenv(key.trim()) == null) {
+                    environment(key.trim(), value.trim())
+                }
+            }
+    }
+}
 dependencies {
     // Ktor Server
     implementation(libs.ktor.server.config)

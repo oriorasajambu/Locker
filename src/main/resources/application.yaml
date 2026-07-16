@@ -29,7 +29,7 @@ jwt:
   expiresInMs: 86400000   # 24 hours
 
 mqtt:
-  brokerUrl: "tcp://192.168.1.3:1883"
-  clientId: "ktor-server-01"
-  username: "backend_service"
-  password: "LOCKER"
+  brokerUrl: ${MQTT_BROKER_URL:tcp://localhost:1883}
+  clientId: ${MQTT_CLIENT_ID:ktor-server-01}
+  username: ${MQTT_USERNAME:backend_service}
+  password: ${MQTT_PASSWORD:}
