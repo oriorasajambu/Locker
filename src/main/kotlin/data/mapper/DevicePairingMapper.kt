@@ -34,7 +34,8 @@ fun ResultRow.toDevicePairing(): DevicePairing = DevicePairing(
     pin = this[DevicePairingTable.pin],
     cmdKey = this[DevicePairingTable.cmdKey],
     isActive = this[DevicePairingTable.isActive],
-    pairedAt = this[DevicePairingTable.pairedAt].toInstant(ZoneOffset.UTC).toEpochMilli()
+    pairedAt = this[DevicePairingTable.pairedAt].toInstant(ZoneOffset.UTC).toEpochMilli(),
+    lastNonce = this[DevicePairingTable.lastNonce]
 )
 
 /**

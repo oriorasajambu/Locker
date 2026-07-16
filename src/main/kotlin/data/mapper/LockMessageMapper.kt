@@ -32,7 +32,11 @@ private data class LogPayload(
 @Serializable
 private data class OtpPayload(
     val userId: Int,
-    val otp: String
+    val otp: String,
+    // Optional so an unsigned/malformed-but-identifiable submission still parses and can be
+    // rejected + logged by the Layer-3 check, rather than being silently dropped here.
+    val nonce: Long? = null,
+    val sig: String? = null
 )
 
 /**
@@ -54,6 +58,19 @@ private data class StatusPayload(val status: String)
 private data class LockCommandPayload(
     val timeStamp: String,
     val action: String,
+    val nonce: Long,
+    val sig: String,
+)
+
+/**
+ * Internal data class representing the outgoing `update_pin` command payload.
+ *
+ * Matches the ESP32 contract exactly: `{"action":"update_pin","pin":...,"nonce":...,"sig":...}`.
+ */
+@Serializable
+private data class PinCommandPayload(
+    val action: String,
+    val pin: String,
     val nonce: Long,
     val sig: String,
 )
@@ -124,7 +141,9 @@ fun RawMqttMessage.toLockStatusUpdateOrNull(): LockStatusUpdate? {
 fun RawMqttMessage.toOtpVerificationRequestOrNull(): OtpVerificationRequest? {
     val deviceId = topic.split("/").getOrNull(AppConstants.Topic.TOPIC_INDEX) ?: return null
     val payload = runCatching { json.decodeFromString<OtpPayload>(payload) }.getOrNull() ?: return null
-    return OtpVerificationRequest(payload.userId, deviceId, payload.otp)
+    // Missing nonce/sig map to values that always fail the Layer-3 check (empty sig never matches
+    // the HMAC), so the collector rejects + logs the submission instead of it being dropped here.
+    return OtpVerificationRequest(payload.userId, deviceId, payload.otp, payload.nonce ?: 0L, payload.sig ?: "")
 }
 
 /**
@@ -139,6 +158,25 @@ fun toPayload(action: LockAction, nonce: Long, sig: String): String {
         LockCommandPayload(
             timeStamp = LocalDateTime.now(ZoneOffset.UTC).toString(),
             action = action.toWireValue(),
+            nonce = nonce,
+            sig = sig,
+        )
+    )
+}
+
+/**
+ * Builds the JSON payload for an `update_pin` command published on the device `cmd` topic.
+ *
+ * @param pin The new keypad PIN.
+ * @param nonce The command nonce (also part of the signed string).
+ * @param sig The HMAC signature over `update_pin|<pin>|<nonce>`.
+ * @return A JSON string matching the ESP32 `update_pin` contract.
+ */
+fun toPinUpdatePayload(pin: String, nonce: Long, sig: String): String {
+    return json.encodeToString(
+        PinCommandPayload(
+            action = AppConstants.Command.UPDATE_PIN,
+            pin = pin,
             nonce = nonce,
             sig = sig,
         )

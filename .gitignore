@@ -8,3 +8,8 @@ out/
 
 # Local secrets — never commit
 .env
+
+# Generated Swagger API docs (regenerated on app start) — keep docs/notes/ tracked
+docs/index.html
+docs/.swagger-codegen/
+docs/.swagger-codegen-ignore

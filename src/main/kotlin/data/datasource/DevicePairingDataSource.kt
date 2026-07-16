@@ -8,6 +8,7 @@ import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
+import org.jetbrains.exposed.sql.update
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
@@ -71,8 +72,43 @@ class DevicePairingDataSource {
             it[pin] = pairing.pin
             it[isActive] = true
             it[pairedAt] = LocalDateTime.now(ZoneOffset.UTC)
+            it[lastNonce] = pairing.lastNonce
         }[DevicePairingTable.id]
 
         DevicePairingTable.selectAll().where { DevicePairingTable.id eq insertedId }.single().toDevicePairing()
     }
+
+    /**
+     * Updates the stored keypad PIN for a device paired to a specific user.
+     *
+     * @param userId The ID of the user who owns the pairing.
+     * @param deviceId The ID of the device.
+     * @param pin The new keypad PIN.
+     * @return True if a matching pairing row was updated.
+     */
+    suspend fun updatePin(userId: Int, deviceId: String, pin: String): Boolean =
+        newSuspendedTransaction(Dispatchers.IO) {
+            DevicePairingTable.update({
+                (DevicePairingTable.userId eq userId) and (DevicePairingTable.deviceId eq deviceId)
+            }) {
+                it[DevicePairingTable.pin] = pin
+            } > 0
+        }
+
+    /**
+     * Records the last accepted incoming guest_pin nonce for a device pairing.
+     *
+     * @param userId The ID of the user who owns the pairing.
+     * @param deviceId The ID of the device.
+     * @param nonce The nonce just accepted (must be strictly greater than the previous value).
+     * @return True if a matching pairing row was updated.
+     */
+    suspend fun updateLastNonce(userId: Int, deviceId: String, nonce: Long): Boolean =
+        newSuspendedTransaction(Dispatchers.IO) {
+            DevicePairingTable.update({
+                (DevicePairingTable.userId eq userId) and (DevicePairingTable.deviceId eq deviceId)
+            }) {
+                it[lastNonce] = nonce
+            } > 0
+        }
 }

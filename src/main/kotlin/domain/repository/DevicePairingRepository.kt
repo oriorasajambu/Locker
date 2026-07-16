@@ -40,4 +40,24 @@ interface DevicePairingRepository {
      * @return The created DevicePairing object.
      */
     suspend fun create(pairing: DevicePairing): DevicePairing
+
+    /**
+     * Updates the stored keypad PIN for a device paired to a specific user.
+     *
+     * @param userId The ID of the user who owns the pairing.
+     * @param deviceId The ID of the device.
+     * @param pin The new keypad PIN.
+     * @return True if a matching pairing row was updated.
+     */
+    suspend fun updatePin(userId: Int, deviceId: String, pin: String): Boolean
+
+    /**
+     * Records the last accepted incoming guest_pin nonce for a device pairing.
+     *
+     * @param userId The ID of the user who owns the pairing.
+     * @param deviceId The ID of the device.
+     * @param nonce The nonce just accepted.
+     * @return True if a matching pairing row was updated.
+     */
+    suspend fun updateLastNonce(userId: Int, deviceId: String, nonce: Long): Boolean
 }

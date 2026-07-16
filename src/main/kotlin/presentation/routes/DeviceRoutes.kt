@@ -2,11 +2,13 @@ package id.minion.presentation.routes
 
 import id.minion.constant.AppConstants
 import id.minion.data.dto.InitiateDevicePairingRequest
+import id.minion.data.dto.UpdatePinRequest
 import id.minion.data.dto.toResponse
 import id.minion.data.mapper.toResponse
 import id.minion.domain.model.UserRole
 import id.minion.domain.usecase.GetAllPairedDeviceUseCase
 import id.minion.domain.usecase.InitiateDevicePairingUseCase
+import id.minion.domain.usecase.UpdatePinUseCase
 import id.minion.exception.AppException
 import id.minion.utils.inject
 import id.minion.utils.referredById
@@ -28,6 +30,7 @@ import io.ktor.server.routing.*
 fun Route.deviceRoutes() {
     val getAllDevices = inject<GetAllPairedDeviceUseCase>()
     val initiatePairing = inject<InitiateDevicePairingUseCase>()
+    val updatePin = inject<UpdatePinUseCase>()
 
     route("/devices") {
         authenticate("auth-jwt") {
@@ -71,6 +74,29 @@ fun Route.deviceRoutes() {
                     val request = call.receive<InitiateDevicePairingRequest>()
                     request.validate()
                     initiatePairing(userId, request.deviceId, request.deviceName, request.pin).toResponse()
+                }
+            }
+
+            /**
+             * Changes the keypad PIN of an already-paired device.
+             *
+             * Endpoint: `POST /api/v1/devices/pin`
+             *
+             * Publishes a signed `update_pin` command to the device and updates the stored PIN.
+             *
+             * @param request The PIN-update request (deviceId + new pin).
+             * @return A map indicating the PIN update was published.
+             * @throws AppException.Unauthorized if the caller is not an admin.
+             * @throws AppException.NotFound if the device is not paired to the caller.
+             */
+            post("/pin") {
+                call.respondCatching(payloadName = "UpdatePin") {
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
+                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    val request = call.receive<UpdatePinRequest>()
+                    request.validate()
+                    updatePin(userId, request.deviceId, request.pin)
+                    mapOf("status" to "PIN update published successfully")
                 }
             }
         }

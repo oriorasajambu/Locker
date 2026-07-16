@@ -108,4 +108,17 @@ class LockMessagingRepositoryImpl(
             payload = toPayload(action, nonce, sig)
         )
     }
+
+    /**
+     * Publishes a signed `update_pin` command on the device `cmd` topic.
+     *
+     * The signature binds the new PIN (`update_pin|<pin>|<nonce>`) so a tampered PIN is rejected.
+     */
+    override suspend fun sendPinUpdate(deviceId: String, pin: String, nonce: Long, cmdKey: String) {
+        val sig = CommandSigner.signUpdatePin(cmdKey, pin, nonce)
+        dataSource.publish(
+            topic = AppConstants.Topic.PUBLISH_TOPIC_COMMAND.format(deviceId),
+            payload = toPinUpdatePayload(pin, nonce, sig)
+        )
+    }
 }

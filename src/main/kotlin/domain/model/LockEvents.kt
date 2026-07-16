@@ -47,9 +47,13 @@ data class LockStatusUpdate(
  * @property userId The ID of the user requesting the OTP.
  * @property deviceId The ID of the device for which the OTP is needed.
  * @property otp The generated OTP code (used in the response, not the request).
+ * @property nonce The device's outgoing nonce for this signed submission (Layer 3 replay guard).
+ * @property sig The HMAC-SHA256 signature over `otp|nonce`, signed with the device's cmdKey.
  */
 data class OtpVerificationRequest(
     val userId: Int,
     val deviceId: String,
-    val otp: String
+    val otp: String,
+    val nonce: Long,
+    val sig: String
 )

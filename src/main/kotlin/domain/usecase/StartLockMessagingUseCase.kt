@@ -1,10 +1,14 @@
 package id.minion.domain.usecase
 
 import id.minion.domain.model.LockAction
+import id.minion.domain.model.LogRequest
+import id.minion.domain.model.OtpVerificationRequest
 import id.minion.domain.repository.*
+import id.minion.security.CommandSigner
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import org.slf4j.LoggerFactory
+import java.time.Instant
 
 /**
  * The central messaging handler use case.
@@ -61,11 +65,10 @@ class StartLockMessagingUseCase(
 
         launch {
             repository.otpRequests.collect { request ->
-                val device =
-                    devicePairRepository.findByUserAndDevice(request.userId, request.deviceId) ?: return@collect
-                val isValid = otpRepository.verify(request.deviceId, request.otp)
-                val action = if (isValid) LockAction.UNLOCK else LockAction.DENY
-                repository.sendCommand(request.deviceId, action, System.currentTimeMillis(), device.cmdKey)
+                // Guard the whole handler so a transient DB/MQTT failure (or a malformed cmdKey)
+                // can't kill this collector and silently stop all future guest_pin processing.
+                runCatching { handleGuestOtp(request) }
+                    .onFailure { logger.error("Failed to handle guest_pin for ${request.deviceId}: ${it.message}", it) }
             }
         }
 
@@ -78,5 +81,53 @@ class StartLockMessagingUseCase(
 
         // 3. Connect ONLY after your collectors are active and listening
         repository.connect()
+    }
+
+    /**
+     * Handles a single inbound guest OTP submission (Layer 3).
+     *
+     * Rejects a replayed nonce first (cheap), then a forged signature, before trusting the OTP —
+     * either rejection is logged as `guest_pin_rejected` and answered with DENY. A verified message
+     * consumes its nonce regardless of whether the OTP itself is correct.
+     */
+    private suspend fun handleGuestOtp(request: OtpVerificationRequest) {
+        val device = devicePairRepository.findByUserAndDevice(request.userId, request.deviceId) ?: return
+
+        if (request.nonce <= device.lastNonce) {
+            rejectGuestOtp(device.cmdKey, request.deviceId, "stale nonce ${request.nonce}")
+            return
+        }
+        if (!CommandSigner.verifyGuestOtp(device.cmdKey, request.otp, request.nonce, request.sig)) {
+            rejectGuestOtp(device.cmdKey, request.deviceId, "invalid signature")
+            return
+        }
+
+        devicePairRepository.updateLastNonce(request.userId, request.deviceId, request.nonce)
+        val action = if (otpRepository.verify(request.deviceId, request.otp)) LockAction.UNLOCK else LockAction.DENY
+        repository.sendCommand(request.deviceId, action, System.currentTimeMillis(), device.cmdKey)
+    }
+
+    /**
+     * Logs a rejected guest OTP submission and replies DENY on the device `cmd` topic.
+     */
+    private suspend fun rejectGuestOtp(cmdKey: String, deviceId: String, reason: String) {
+        log(deviceId, "guest_pin_rejected", success = false, detail = reason)
+        repository.sendCommand(deviceId, LockAction.DENY, System.currentTimeMillis(), cmdKey)
+    }
+
+    /**
+     * Persists an event to the lock event log (mirrors PairDeviceUseCase.log).
+     */
+    private suspend fun log(deviceId: String, event: String, success: Boolean, detail: String) {
+        logRepository.insert(
+            LogRequest(
+                timeStamp = Instant.now().toString(),
+                deviceId = deviceId,
+                event = event,
+                eventSource = "server",
+                success = success.toString(),
+                detail = detail
+            )
+        )
     }
 }

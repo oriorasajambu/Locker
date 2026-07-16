@@ -152,6 +152,7 @@ All API endpoints are prefixed with `/api/v1`. Endpoints marked 🔒 require a `
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/devices` | 🔒 | List devices paired to the current user. | None |
 | `POST` | `/devices/pair/initiate` | 🔒👑 | Initiate pairing (async, returns 202 Accepted). | `InitiateDevicePairingRequest` |
+| `POST` | `/devices/pin` | 🔒👑 | Change a paired device's keypad PIN (publishes a signed `update_pin`). | `UpdatePinRequest` |
 
 ### Locks — `/locks`
 
@@ -171,8 +172,11 @@ All API endpoints are prefixed with `/api/v1`. Endpoints marked 🔒 require a `
 // UpdateUserRequest
 { "name": "Jane", "email": "jane@example.com", "password": "min8chars", "referralCode": "optional" }
 
-// InitiateDevicePairingRequest  (pin: 6–8 chars, deviceId: ≤64 chars)
+// InitiateDevicePairingRequest  (pin: digits only, 6–8 chars, deviceId: ≤64 chars)
 { "deviceId": "lock-001", "deviceName": "Front Door", "pin": "123456" }
+
+// UpdatePinRequest  (pin: digits only, 6–8 chars)
+{ "deviceId": "lock-001", "pin": "739155" }
 
 // DeviceCommandRequest  (action: LOCK or UNLOCK)
 { "deviceId": "lock-001", "action": "UNLOCK" }
@@ -203,7 +207,12 @@ Devices communicate over MQTT under the base topic `home/lock`. The server subsc
 
 ### How commands are secured
 
-Each command is signed with **HMAC-SHA256** over `action|nonce` using the device's per-pairing command key, so only the server holding that key can produce valid commands, and the nonce guards against replay.
+Each outgoing command is signed with **HMAC-SHA256** using the device's per-pairing command key, so only the server holding that key can produce valid commands, and the nonce guards against replay:
+
+*   Lock/unlock and OTP replies sign `action|nonce`.
+*   `update_pin` (change a device's keypad PIN without re-pairing) signs `update_pin|<newPin>|<nonce>`, binding the new PIN into the signature. The PIN is applied optimistically after publish and must be digits-only within the configured length bounds.
+
+**Layer 3 — inbound `guest_pin` verification.** The ESP32 signs every guest OTP submission the same way (`sig = HMAC-SHA256(cmdKey, otp|nonce)`) and includes a strictly increasing per-device nonce. The backend recomputes the HMAC (constant-time compare) and rejects a stale/replayed nonce **before** checking the OTP; failures are logged as `guest_pin_rejected` and answered with `DENY`. The last accepted nonce is tracked per pairing (`device_pairings.last_nonce`) and starts at 0 on each fresh pairing.
 
 ## 🧱 Architecture Notes
 

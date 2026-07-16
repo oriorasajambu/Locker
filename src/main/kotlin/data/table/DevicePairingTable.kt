@@ -29,6 +29,9 @@ object DevicePairingTable : Table(DevicePairingColumn.DEVICE_PAIRINGS) {
     val pin = varchar(DevicePairingColumn.PIN, DevicePairingColumn.MAX_PIN_LENGTH)
     val pairedAt = datetime(DevicePairingColumn.PAIRED_AT)
 
+    // Last accepted incoming (ESP32 → backend) guest_pin nonce; resets to 0 on a fresh pairing.
+    val lastNonce = long(DevicePairingColumn.LAST_NONCE).default(0)
+
     override val primaryKey = PrimaryKey(id)
 
     init {

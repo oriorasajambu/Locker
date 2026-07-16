@@ -4,6 +4,7 @@ import id.minion.data.dto.DevicePairingRequest
 import id.minion.data.dto.DevicePairingRequestResponse
 import id.minion.data.dto.DevicePairingResponse
 import id.minion.data.dto.InitiateDevicePairingRequest
+import id.minion.data.dto.UpdatePinRequest
 import id.minion.exception.AppException
 import id.minion.support.*
 import io.ktor.client.request.*
@@ -125,6 +126,73 @@ class DeviceRoutesTest {
             }
             // Then validation fails with 422
             assertEquals(HttpStatusCode.UnprocessableEntity, response.status)
+        }
+    }
+
+    // ---------- POST /devices/pin ----------
+
+    @Test
+    fun `POST pin as admin returns 200`() {
+        val mocks = RouteMocks()
+        // Given an admin and a device paired to them (use case succeeds)
+        coEvery { mocks.updatePinUseCase(any(), any(), any()) } returns Unit
+        routeTest(mocks) {
+            // When the admin changes the PIN
+            val response = client.post("/api/v1/devices/pin") {
+                bearerAuth(adminToken())
+                contentType(ContentType.Application.Json)
+                setBody(jsonBody(UpdatePinRequest(deviceId = "lock-001", pin = "739155")))
+            }
+            // Then it responds 200 OK
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertTrue(response.apiResponse<Map<String, String>>().success)
+        }
+    }
+
+    @Test
+    fun `POST pin as non-admin returns 401`() {
+        routeTest {
+            // Given a non-admin user
+            // When they attempt to change a PIN
+            val response = client.post("/api/v1/devices/pin") {
+                bearerAuth(userToken())
+                contentType(ContentType.Application.Json)
+                setBody(jsonBody(UpdatePinRequest(deviceId = "lock-001", pin = "739155")))
+            }
+            // Then the admin gate rejects with 401
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+        }
+    }
+
+    @Test
+    fun `POST pin with non-digit pin returns 422`() {
+        routeTest {
+            // Given an admin and a pin containing non-digit characters
+            // When they submit it
+            val response = client.post("/api/v1/devices/pin") {
+                bearerAuth(adminToken())
+                contentType(ContentType.Application.Json)
+                setBody(jsonBody(UpdatePinRequest(deviceId = "lock-001", pin = "abc123")))
+            }
+            // Then validation fails with 422
+            assertEquals(HttpStatusCode.UnprocessableEntity, response.status)
+        }
+    }
+
+    @Test
+    fun `POST pin for a device not paired to the caller returns 404`() {
+        val mocks = RouteMocks()
+        // Given the device is not paired to the requesting admin
+        coEvery { mocks.updatePinUseCase(any(), any(), any()) } throws AppException.NotFound("device not found")
+        routeTest(mocks) {
+            // When the admin changes the PIN
+            val response = client.post("/api/v1/devices/pin") {
+                bearerAuth(adminToken())
+                contentType(ContentType.Application.Json)
+                setBody(jsonBody(UpdatePinRequest(deviceId = "ghost", pin = "739155")))
+            }
+            // Then it responds 404 Not Found
+            assertEquals(HttpStatusCode.NotFound, response.status)
         }
     }
 }
