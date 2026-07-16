@@ -54,19 +54,21 @@ class UserRepositoryImpl(private val dataSource: UserDataSource) : UserRepositor
     override suspend fun create(user: User) = dataSource.create(user)
 
     /**
-     * Updates an existing user's details.
+     * Updates a child user's details, scoped to the requesting parent.
      *
-     * @param id The ID of the user to update.
+     * @param childId The ID of the child user to update.
+     * @param parentId The ID of the requesting parent (admin).
      * @param user The User object containing the updated data.
-     * @return The updated User object.
+     * @return The updated User object, or null if no matching child was found.
      */
-    override suspend fun update(id: Int, user: User) = dataSource.update(id, user)
+    override suspend fun update(childId: Int, parentId: Int, user: User) = dataSource.update(childId, parentId, user)
 
     /**
-     * Deletes a user by their ID.
+     * Deletes a child user, scoped to the requesting parent.
      *
-     * @param id The ID of the user to delete.
-     * @return A boolean indicating if the deletion was successful.
+     * @param childId The ID of the child user to delete.
+     * @param parentId The ID of the requesting parent (admin).
+     * @return A boolean indicating if a matching child was deleted.
      */
-    override suspend fun delete(id: Int) = dataSource.delete(id)
+    override suspend fun delete(childId: Int, parentId: Int) = dataSource.delete(childId, parentId)
 }

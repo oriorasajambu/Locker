@@ -4,6 +4,7 @@ import id.minion.domain.model.LockAction
 import id.minion.domain.repository.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import org.slf4j.LoggerFactory
 
 /**
  * The central messaging handler use case.
@@ -27,6 +28,8 @@ class StartLockMessagingUseCase(
     private val devicePairingMessagingRepository: DevicePairingMessagingRepository,
     private val pairDevice: PairDeviceUseCase
 ) {
+    private val logger = LoggerFactory.getLogger(javaClass)
+
     /**
      * Starts the event collection and processing loops.
      *
@@ -40,19 +43,19 @@ class StartLockMessagingUseCase(
         launch {
             repository.logRequest.collect { request ->
                 runCatching { logRepository.insert(request) }
-                    .onFailure { println("Failed to persist log request: ${it.message}") }
+                    .onFailure { logger.error("Failed to persist log request: ${it.message}", it) }
             }
         }
 
         launch {
             repository.stateUpdates.collect { update ->
-                println("Lock state update: ${update.deviceId} -> ${update.state}")
+                logger.info("Lock state update: {} -> {}", update.deviceId, update.state)
             }
         }
 
         launch {
             repository.statusUpdates.collect { update ->
-                println("Lock status update: ${update.deviceId} -> ${update.status}")
+                logger.info("Lock status update: {} -> {}", update.deviceId, update.status)
             }
         }
 
@@ -69,7 +72,7 @@ class StartLockMessagingUseCase(
         launch {
             devicePairingMessagingRepository.pairingCompletions.collect { event ->
                 runCatching { pairDevice(event) }
-                    .onFailure { println("Failed to finalize pairing for ${event.deviceId}: ${it.message}") }
+                    .onFailure { logger.error("Failed to finalize pairing for ${event.deviceId}: ${it.message}", it) }
             }
         }
 

@@ -42,7 +42,7 @@ class UserDataSource {
      */
     suspend fun findAll(id: Int, pageRequest: PageRequest): PagedResponse<User> =
         newSuspendedTransaction(Dispatchers.IO) {
-            val total = UserTable.selectAll().count()
+            val total = UserTable.selectAll().where { UserTable.referredById eq id }.count()
             val data = UserTable.selectAll()
                 .where { UserTable.referredById eq id }
                 .orderBy(UserTable.createdAt, SortOrder.DESC)
@@ -105,31 +105,38 @@ class UserDataSource {
     }
 
     /**
-     * Updates an existing user's details.
+     * Updates a child user's details, scoped to the requesting parent.
      *
-     * @param id The ID of the user to update.
+     * The update only applies when [childId] belongs to a user whose `referredById`
+     * matches [parentId], ensuring an admin can only modify their own children.
+     * Name, email, and password hash are updated; role is intentionally left untouched.
+     *
+     * @param childId The ID of the child user to update.
+     * @param parentId The ID of the requesting parent (admin).
      * @param user The [User] object containing the updated data.
-     * @return The updated [User] object if the ID was found and updated, or null if no user was found.
+     * @return The updated [User] object, or null if no matching child was found.
      */
-    suspend fun update(id: Int, user: User): User? = newSuspendedTransaction(Dispatchers.IO) {
-        val exists = UserTable.selectAll().where { UserTable.id eq id }.count() > 0
-        if (!exists) return@newSuspendedTransaction null
-
-        UserTable.update({ UserTable.id eq id }) {
+    suspend fun update(childId: Int, parentId: Int, user: User): User? = newSuspendedTransaction(Dispatchers.IO) {
+        val updated = UserTable.update({ (UserTable.id eq childId) and (UserTable.referredById eq parentId) }) {
             it[name] = user.name
             it[email] = user.email
-            it[role] = user.role
+            it[passwordHash] = user.passwordHash
         }
-        UserTable.selectAll().where { UserTable.id eq id }.single().toUser()
+        if (updated == 0) return@newSuspendedTransaction null
+        UserTable.selectAll().where { UserTable.id eq childId }.single().toUser()
     }
 
     /**
-     * Deletes a user by their ID.
+     * Deletes a child user, scoped to the requesting parent.
      *
-     * @param id The ID of the user to delete.
-     * @return True if the user was successfully deleted, false otherwise.
+     * Only removes [childId] when it belongs to a user whose `referredById` matches
+     * [parentId], so an admin can only delete their own children.
+     *
+     * @param childId The ID of the child user to delete.
+     * @param parentId The ID of the requesting parent (admin).
+     * @return True if a matching child was deleted, false otherwise.
      */
-    suspend fun delete(id: Int): Boolean = newSuspendedTransaction(Dispatchers.IO) {
-        UserTable.deleteWhere { UserTable.referredById eq id } > 0
+    suspend fun delete(childId: Int, parentId: Int): Boolean = newSuspendedTransaction(Dispatchers.IO) {
+        UserTable.deleteWhere { (UserTable.id eq childId) and (UserTable.referredById eq parentId) } > 0
     }
 }

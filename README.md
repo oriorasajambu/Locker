@@ -213,6 +213,10 @@ Each command is signed with **HMAC-SHA256** over `action|nonce` using the device
 
 ## 📝 Notes & Open Decisions
 
-Design notes and pending decisions live in [`docs/notes/`](docs/notes/):
+Design notes, known issues, and pending decisions live in [`docs/notes/`](docs/notes/):
 
 *   [Non-admin access returns 401, not 403](docs/notes/non-admin-status-code.md) — open decision on the status code returned when an authenticated non-admin hits an admin-only route.
+*   [Paginated user list returns a wrong `total`](docs/notes/pagination-total-count.md) — `/users/paged` counts all users instead of the caller's children.
+*   [OTP creation is not scoped to the requesting user](docs/notes/otp-creation-scope.md) — an admin can mint an OTP for another user's device.
+*   [Medium-severity findings](docs/notes/medium-findings.md) — permissive CORS, 500-on-bad-role-claim, and OTP hygiene.
+*   [Low-severity / consistency findings](docs/notes/low-consistency-findings.md) — `println` logging, timezone mismatch, token cleanup / refresh.

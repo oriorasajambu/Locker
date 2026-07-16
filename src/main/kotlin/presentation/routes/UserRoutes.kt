@@ -125,12 +125,14 @@ fun Route.userRoutes() {
             put("/{id}") {
                 call.respondCatching(payloadName = "UpdateUser") {
                     if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
+                    val parentId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
                     val request = call.receive<UpdateUserRequest>()
                     request.validate()
                     updateUser(
-                        id = id,
+                        childId = id,
+                        parentId = parentId,
                         name = request.name,
                         email = request.email,
                         rawPassword = request.password,
@@ -151,9 +153,10 @@ fun Route.userRoutes() {
             delete("/{id}") {
                 call.respondCatching(payloadName = "DeleteUser") {
                     if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
+                    val parentId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
                     val id = call.parameters[ID]?.toIntOrNull()
                         ?: throw AppException.BadRequest(AppConstants.Message.MUST_BE_INTEGER.format(ID))
-                    deleteUser(id)
+                    deleteUser(parentId = parentId, childId = id)
                     null // 200 OK with data: null
                 }
             }

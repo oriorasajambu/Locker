@@ -9,7 +9,7 @@ import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Data source for managing device pairing requests.
@@ -51,8 +51,8 @@ class DevicePairingRequestDataSource {
             it[pin] = request.pin
             it[cmdKey] = request.cmdKey
             it[status] = PairingRequestStatus.PENDING
-            it[requestedAt] = LocalDateTime.now()
-            it[expiresAt] = LocalDateTime.ofInstant(Instant.ofEpochMilli(request.expiresAt), ZoneId.systemDefault())
+            it[requestedAt] = LocalDateTime.now(ZoneOffset.UTC)
+            it[expiresAt] = LocalDateTime.ofInstant(Instant.ofEpochMilli(request.expiresAt), ZoneOffset.UTC)
         }[DevicePairingRequestTable.id]
 
         DevicePairingRequestTable.selectAll().where { DevicePairingRequestTable.id eq insertedId }.single()

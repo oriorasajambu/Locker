@@ -52,6 +52,17 @@ class UserRoutesTest {
     }
 
     @Test
+    fun `GET users with a token missing the role claim returns 401 not 500`() {
+        routeTest {
+            // Given an otherwise-valid token that has no role claim
+            // When it hits an admin-gated route
+            val response = client.get("/api/v1/users") { bearerAuth(tokenWithoutRole()) }
+            // Then the guard treats the unknown role as unauthorized (401), not a server error
+            assertEquals(HttpStatusCode.Unauthorized, response.status)
+        }
+    }
+
+    @Test
     fun `GET users without token returns 401`() {
         routeTest {
             // Given no token
@@ -127,8 +138,8 @@ class UserRoutesTest {
     @Test
     fun `PUT user as admin with valid body returns 200`() {
         val mocks = RouteMocks()
-        // Given an admin and a successful update
-        coEvery { mocks.updateUserUseCase(any(), any(), any(), any(), any()) } returns normalUser
+        // Given an admin and a successful update of one of their children
+        coEvery { mocks.updateUserUseCase(any(), any(), any(), any(), any(), any()) } returns normalUser
         routeTest(mocks) {
             // When the admin updates the user
             val response = client.put("/api/v1/users/2") {
@@ -177,13 +188,26 @@ class UserRoutesTest {
     @Test
     fun `DELETE user as admin returns 200`() {
         val mocks = RouteMocks()
-        // Given an admin and a deletable user
-        coEvery { mocks.deleteUserUseCase(2) } returns true
+        // Given an admin and a deletable child
+        coEvery { mocks.deleteUserUseCase(any(), any()) } returns true
         routeTest(mocks) {
             // When the admin deletes the user
             val response = client.delete("/api/v1/users/2") { bearerAuth(adminToken()) }
             // Then it responds 200 OK
             assertEquals(HttpStatusCode.OK, response.status)
+        }
+    }
+
+    @Test
+    fun `DELETE user that is not the admin's child returns 404`() {
+        val mocks = RouteMocks()
+        // Given the target is not a child of the requesting admin (scoped delete found nothing)
+        coEvery { mocks.deleteUserUseCase(any(), any()) } throws AppException.NotFound("User not found")
+        routeTest(mocks) {
+            // When the admin attempts to delete it
+            val response = client.delete("/api/v1/users/999") { bearerAuth(adminToken()) }
+            // Then it responds 404 Not Found
+            assertEquals(HttpStatusCode.NotFound, response.status)
         }
     }
 

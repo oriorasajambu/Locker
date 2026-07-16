@@ -33,3 +33,8 @@ mqtt:
   clientId: ${MQTT_CLIENT_ID:ktor-server-01}
   username: ${MQTT_USERNAME:backend_service}
   password: ${MQTT_PASSWORD:}
+
+cors:
+  # Comma-separated list of allowed origins (e.g. "app.example.com,admin.example.com").
+  # Empty = allow any host (development only). Set in production.
+  allowedHosts: ${CORS_ALLOWED_HOSTS:}

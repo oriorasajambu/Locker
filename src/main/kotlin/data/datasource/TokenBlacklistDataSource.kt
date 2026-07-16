@@ -31,7 +31,7 @@ class TokenBlacklistDataSource {
         RevokedTokenTable.insert {
             it[RevokedTokenTable.jti] = jti
             it[RevokedTokenTable.expiresAt] = LocalDateTime.ofInstant(Instant.ofEpochMilli(expiresAt), ZoneOffset.UTC)
-            it[RevokedTokenTable.revokedAt] = LocalDateTime.now()
+            it[RevokedTokenTable.revokedAt] = LocalDateTime.now(ZoneOffset.UTC)
         }
     }
 
@@ -54,6 +54,6 @@ class TokenBlacklistDataSource {
      * @return The number of rows deleted.
      */
     suspend fun purgeExpired(): Int = newSuspendedTransaction(Dispatchers.IO) {
-        RevokedTokenTable.deleteWhere { RevokedTokenTable.expiresAt less LocalDateTime.now() }
+        RevokedTokenTable.deleteWhere { RevokedTokenTable.expiresAt less LocalDateTime.now(ZoneOffset.UTC) }
     }
 }

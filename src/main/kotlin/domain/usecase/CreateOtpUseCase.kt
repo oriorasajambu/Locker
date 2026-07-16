@@ -18,18 +18,20 @@ class CreateOtpUseCase(
     private val devicePairRepository: DevicePairingRepository
 ) {
     /**
-     * Creates an OTP for a specific user and device.
+     * Creates an OTP for a device paired to the requesting user.
      *
-     * Checks if the device is paired to the user. If not, throws a NotFound exception.
+     * The device must be paired to [userId] (the authenticated admin), so an admin can only
+     * issue OTPs for their own devices — not for devices belonging to another user. The ADMIN
+     * role requirement is enforced at the route layer.
      *
-     * @param userId The ID of the user.
+     * @param userId The ID of the requesting user (admin).
      * @param deviceId The ID of the device.
      * @return An OtpResponse containing the generated OTP.
-     * @throws AppException.NotFound if the device is not found in the pairing records.
+     * @throws AppException.NotFound if the device is not paired to the requesting user.
      */
     suspend operator fun invoke(userId: Int, deviceId: String): OtpResponse {
-        val devices = devicePairRepository.findAllByDeviceId(deviceId)
-        if (devices.isEmpty()) throw AppException.NotFound("device not found")
+        devicePairRepository.findByUserAndDevice(userId, deviceId)
+            ?: throw AppException.NotFound("device not found")
         return repository.createOtp(userId, deviceId)
     }
 }

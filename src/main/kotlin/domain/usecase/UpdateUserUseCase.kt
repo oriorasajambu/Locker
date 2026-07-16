@@ -19,27 +19,30 @@ class UpdateUserUseCase(
     private val passwordHasher: PasswordHasher
 ) {
     /**
-     * Updates the details of an existing user.
+     * Updates the details of a child user belonging to the requesting parent.
      *
-     * It updates the user's name, email, referral code, and securely hashes the new password.
+     * It updates the child's name, email, and securely hashes the new password. The
+     * operation is scoped so a parent (admin) can only update their own children.
      *
-     * @param id The ID of the user to update.
+     * @param childId The ID of the child user to update.
+     * @param parentId The ID of the requesting parent (admin).
      * @param name The new name for the user.
      * @param email The new email address for the user.
      * @param rawPassword The new plain-text password.
      * @param referralCode An optional new referral code.
      * @return The updated User object.
-     * @throws AppException.NotFound if no user with the given ID is found.
+     * @throws AppException.NotFound if no matching child is found for the parent.
      */
     suspend operator fun invoke(
-        id: Int,
+        childId: Int,
+        parentId: Int,
         name: String,
         email: String,
         rawPassword: String,
         referralCode: String? = null
     ): User {
         return repository.update(
-            id, User(
+            childId, parentId, User(
                 name = name.trim(),
                 email = email.trim().lowercase(),
                 referralCode = referralCode,

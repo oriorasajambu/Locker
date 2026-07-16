@@ -52,19 +52,21 @@ interface UserRepository {
     suspend fun create(user: User): User
 
     /**
-     * Updates an existing user's details.
+     * Updates a child user's details, scoped to the requesting parent.
      *
-     * @param id The ID of the user to update.
+     * @param childId The ID of the child user to update.
+     * @param parentId The ID of the requesting parent (admin).
      * @param user The User object containing the updated data.
-     * @return The updated User object, or null if the user was not found.
+     * @return The updated User object, or null if no matching child was found.
      */
-    suspend fun update(id: Int, user: User): User?
+    suspend fun update(childId: Int, parentId: Int, user: User): User?
 
     /**
-     * Deletes a user by their ID.
+     * Deletes a child user, scoped to the requesting parent.
      *
-     * @param id The ID of the user to delete.
-     * @return A boolean indicating if the deletion was successful.
+     * @param childId The ID of the child user to delete.
+     * @param parentId The ID of the requesting parent (admin).
+     * @return A boolean indicating if a matching child was deleted.
      */
-    suspend fun delete(id: Int): Boolean
+    suspend fun delete(childId: Int, parentId: Int): Boolean
 }

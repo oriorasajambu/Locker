@@ -9,6 +9,7 @@ import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Data source for managing device pairing records.
@@ -69,7 +70,7 @@ class DevicePairingDataSource {
             it[cmdKey] = pairing.cmdKey
             it[pin] = pairing.pin
             it[isActive] = true
-            it[pairedAt] = LocalDateTime.now()
+            it[pairedAt] = LocalDateTime.now(ZoneOffset.UTC)
         }[DevicePairingTable.id]
 
         DevicePairingTable.selectAll().where { DevicePairingTable.id eq insertedId }.single().toDevicePairing()

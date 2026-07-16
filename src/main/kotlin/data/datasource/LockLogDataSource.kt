@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Data source for logging lock events.
@@ -40,5 +41,5 @@ class LockLogDataSource {
      * @return The parsed LocalDateTime or the current time if parsing fails.
      */
     private fun String.toLocalDateTimeOrNow(): LocalDateTime =
-        runCatching { LocalDateTime.parse(this) }.getOrElse { LocalDateTime.now() }
+        runCatching { LocalDateTime.parse(this) }.getOrElse { LocalDateTime.now(ZoneOffset.UTC) }
 }

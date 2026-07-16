@@ -9,6 +9,7 @@ import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransacti
 import org.jetbrains.exposed.sql.update
 import java.security.SecureRandom
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Data source for handling One-Time Password (OTP) operations.
@@ -27,8 +28,13 @@ class OtpRemoteDataSource {
      * @return An OtpResponse object containing the details of the generated OTP.
      */
     suspend fun insertOtp(userId: Int, deviceId: String): OtpResponse = newSuspendedTransaction {
-        val expiryTime = LocalDateTime.now().plusMinutes(5)
-        val plainOtpCode = String.format("%06d", SecureRandom().nextInt(999999))
+        // Invalidate any still-active OTPs for this device so only the newest code is usable.
+        OtpTable.update({ (OtpTable.deviceId eq deviceId) and (OtpTable.isUsed eq false) }) {
+            it[isUsed] = true
+        }
+
+        val expiryTime = LocalDateTime.now(ZoneOffset.UTC).plusMinutes(5)
+        val plainOtpCode = String.format("%06d", SecureRandom().nextInt(1_000_000))
 
         OtpTable.insert {
             it[OtpTable.userId] = userId
@@ -62,7 +68,7 @@ class OtpRemoteDataSource {
      * @return True if the OTP was valid and consumed, false otherwise.
      */
     suspend fun verifyAndConsumeOtp(deviceId: String, providedCode: String): Boolean = newSuspendedTransaction {
-        val now = LocalDateTime.now()
+        val now = LocalDateTime.now(ZoneOffset.UTC)
 
         val otpRow = OtpTable.selectAll().where {
             (OtpTable.deviceId eq deviceId) and

@@ -18,8 +18,14 @@ fun String.isValidEmail(): Boolean {
 val ApplicationCall.userId: Int?
     get() = principal<JWTPrincipal>()?.payload?.getClaim("userId")?.asInt()
 
-val ApplicationCall.role: UserRole
-    get() = UserRole.valueOf(principal<JWTPrincipal>()?.payload?.getClaim("role")?.asString().orEmpty())
+/**
+ * The caller's role from the JWT `role` claim, or null when the claim is missing or is not a
+ * valid [UserRole]. Returning null (instead of throwing) lets route guards treat a malformed or
+ * legacy token as "not authorized" (401) rather than surfacing a 500.
+ */
+val ApplicationCall.role: UserRole?
+    get() = principal<JWTPrincipal>()?.payload?.getClaim("role")?.asString()
+        ?.let { runCatching { UserRole.valueOf(it) }.getOrNull() }
 
 val ApplicationCall.referredById: Int?
     get() = principal<JWTPrincipal>()?.payload?.getClaim("referral_id")?.asInt()

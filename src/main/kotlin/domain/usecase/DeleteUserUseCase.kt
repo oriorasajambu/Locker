@@ -13,17 +13,21 @@ import id.minion.exception.AppException
  */
 class DeleteUserUseCase(private val repository: UserRepository) {
     /**
-     * Executes the user deletion process.
+     * Executes the child-user deletion process, scoped to the requesting parent.
      *
-     * First verifies the existence of the user by ID. If not found, throws a NotFound exception.
-     * If found, it calls the repository to delete the user.
+     * Deletes [childId] only when it belongs to a user referred by [parentId]. If no
+     * matching child is found (either it does not exist or belongs to another parent),
+     * a NotFound exception is thrown.
      *
-     * @param id The ID of the user to delete.
-     * @return True if the user was successfully deleted.
-     * @throws AppException.NotFound if no user with the given ID is found.
+     * @param parentId The ID of the requesting parent (admin).
+     * @param childId The ID of the child user to delete.
+     * @return True if the child was successfully deleted.
+     * @throws AppException.NotFound if no matching child is found for the parent.
      */
-    suspend operator fun invoke(id: Int): Boolean {
-        repository.findById(id) ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
-        return repository.delete(id)
+    suspend operator fun invoke(parentId: Int, childId: Int): Boolean {
+        if (!repository.delete(childId, parentId)) {
+            throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+        }
+        return true
     }
 }

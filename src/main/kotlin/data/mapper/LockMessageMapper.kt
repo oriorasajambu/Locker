@@ -6,6 +6,7 @@ import id.minion.domain.model.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 /**
  * Mapper class providing utility functions for converting between raw MQTT messages
@@ -134,14 +135,12 @@ fun RawMqttMessage.toOtpVerificationRequestOrNull(): OtpVerificationRequest? {
  * @return A JSON string representing the lock command payload.
  */
 fun toPayload(action: LockAction, nonce: Long, sig: String): String {
-    val encoded = json.encodeToString(
+    return json.encodeToString(
         LockCommandPayload(
-            timeStamp = LocalDateTime.now().toString(),
+            timeStamp = LocalDateTime.now(ZoneOffset.UTC).toString(),
             action = action.toWireValue(),
             nonce = nonce,
             sig = sig,
         )
     )
-    println("Encoded: $encoded")
-    return encoded
 }

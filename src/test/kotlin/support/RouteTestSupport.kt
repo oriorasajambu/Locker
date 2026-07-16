@@ -96,6 +96,18 @@ fun adminToken(): String = testJwtService.generateToken(adminUser)
 fun userToken(): String = testJwtService.generateToken(normalUser)
 
 /**
+ * Mints a valid, correctly-signed token that deliberately omits the `role` claim, to exercise
+ * the guard behavior for malformed/legacy tokens.
+ */
+fun tokenWithoutRole(userId: Int = adminUser.id): String = com.auth0.jwt.JWT.create()
+    .withJWTId(java.util.UUID.randomUUID().toString())
+    .withIssuer(TEST_ISSUER)
+    .withAudience(TEST_AUDIENCE)
+    .withClaim("userId", userId)
+    .withExpiresAt(java.util.Date(System.currentTimeMillis() + TEST_EXPIRES_MS))
+    .sign(com.auth0.jwt.algorithms.Algorithm.HMAC256(TEST_SECRET))
+
+/**
  * Holder for all use-case mocks a route may resolve at setup time.
  *
  * `configureRouting()` wires every route file, and each resolves its use cases via
