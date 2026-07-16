@@ -9,6 +9,7 @@ import id.minion.domain.usecase.*
 import id.minion.exception.AppException
 import id.minion.utils.inject
 import id.minion.utils.respondCatching
+import id.minion.utils.PagedResponse
 import id.minion.utils.role
 import id.minion.utils.userId
 import id.minion.utils.validation.validate
@@ -64,7 +65,13 @@ fun Route.userRoutes() {
                         ?: AppConstants.Pagination.DEFAULT_PAGE
                     val limit = call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]?.toIntOrNull()
                         ?: AppConstants.Pagination.DEFAULT_LIMIT
-                    getAllUsers(userId, page, limit)
+                    val paged = getAllUsers(userId, page, limit)
+                    PagedResponse(
+                        data = paged.data.map { it.toResponse() },
+                        page = paged.page,
+                        limit = paged.limit,
+                        total = paged.total,
+                    )
                 }
             }
 

@@ -24,6 +24,12 @@ class ServerTest {
                 put("jwt.issuer", "id.minion")
                 put("jwt.audience", "id.minion-users")
                 put("jwt.realm", "id.minion API")
+                // configureKoin() loads mqttModule, which resolves MqttConfig from these keys
+                // when routes pull MQTT-backed use cases. No broker connection is made here.
+                put("mqtt.brokerUrl", "tcp://localhost:1883")
+                put("mqtt.clientId", "test-client")
+                put("mqtt.username", "test")
+                put("mqtt.password", "test")
             }
         }
 

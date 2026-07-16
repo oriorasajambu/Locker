@@ -94,5 +94,6 @@ dependencies {
     // Testing
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.koin.test)
+    testImplementation(libs.mockk)
     testImplementation(kotlin("test"))
 }
