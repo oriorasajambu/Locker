@@ -67,6 +67,7 @@ class DevicePairingDataSource {
             it[deviceId] = pairing.deviceId
             it[deviceName] = pairing.deviceName
             it[cmdKey] = pairing.cmdKey
+            it[pin] = pairing.pin
             it[isActive] = true
             it[pairedAt] = LocalDateTime.now()
         }[DevicePairingTable.id]

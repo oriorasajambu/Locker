@@ -48,6 +48,8 @@ class DevicePairingRequestDataSource {
             it[userId] = request.userId
             it[deviceId] = request.deviceId
             it[deviceName] = request.deviceName
+            it[pin] = request.pin
+            it[cmdKey] = request.cmdKey
             it[status] = PairingRequestStatus.PENDING
             it[requestedAt] = LocalDateTime.now()
             it[expiresAt] = LocalDateTime.ofInstant(Instant.ofEpochMilli(request.expiresAt), ZoneId.systemDefault())
