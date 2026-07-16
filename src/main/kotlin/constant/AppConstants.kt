@@ -38,6 +38,23 @@ object AppConstants {
         const val ENDPOINT_NOT_FOUND = "Endpoint not found"
         const val METHOD_NOT_ALLOWED = "Method not allowed"
         const val USER_NOT_FOUND = "User not found"
+        const val PIN_DIGITS_ONLY = "must contain digits only"
+    }
+
+    /**
+     * Keypad PIN constraints, shared by pairing and PIN-update validation. Must mirror the
+     * ESP32 firmware's MIN_PIN_LENGTH/MAX_PIN_LENGTH (digits only).
+     */
+    object Pin {
+        const val MIN_LENGTH = 6
+        const val MAX_LENGTH = 8
+    }
+
+    /**
+     * Wire-level command action names published on the device `cmd` topic.
+     */
+    object Command {
+        const val UPDATE_PIN = "update_pin"
     }
 
     object Topic {

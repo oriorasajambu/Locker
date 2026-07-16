@@ -46,4 +46,16 @@ class DevicePairingRepositoryImpl(
      * @return The saved [DevicePairing] object.
      */
     override suspend fun create(pairing: DevicePairing) = dataSource.create(pairing)
+
+    /**
+     * Updates the stored keypad PIN for a device paired to a specific user.
+     */
+    override suspend fun updatePin(userId: Int, deviceId: String, pin: String) =
+        dataSource.updatePin(userId, deviceId, pin)
+
+    /**
+     * Records the last accepted incoming guest_pin nonce for a device pairing.
+     */
+    override suspend fun updateLastNonce(userId: Int, deviceId: String, nonce: Long) =
+        dataSource.updateLastNonce(userId, deviceId, nonce)
 }

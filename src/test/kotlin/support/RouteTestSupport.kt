@@ -126,6 +126,7 @@ class RouteMocks {
     val createOtpUseCase: CreateOtpUseCase = mockk(relaxed = true)
     val getAllPairedDeviceUseCase: GetAllPairedDeviceUseCase = mockk(relaxed = true)
     val initiateDevicePairingUseCase: InitiateDevicePairingUseCase = mockk(relaxed = true)
+    val updatePinUseCase: UpdatePinUseCase = mockk(relaxed = true)
     val sendLockCommandUseCase: SendLockCommandUseCase = mockk(relaxed = true)
     val tokenBlacklistRepository: TokenBlacklistRepository = mockk(relaxed = true)
 
@@ -153,6 +154,7 @@ private fun testModule(mocks: RouteMocks) = module {
     single { mocks.createOtpUseCase }
     single { mocks.getAllPairedDeviceUseCase }
     single { mocks.initiateDevicePairingUseCase }
+    single { mocks.updatePinUseCase }
     single { mocks.sendLockCommandUseCase }
 }
 

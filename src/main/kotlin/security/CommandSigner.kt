@@ -1,5 +1,7 @@
 package id.minion.security
 
+import id.minion.constant.AppConstants
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Locale
 import javax.crypto.Mac
@@ -42,12 +44,53 @@ object CommandSigner {
      * @return The hexadecimal string representation of the computed signature.
      */
     @OptIn(ExperimentalStdlibApi::class)
-    fun signCommand(cmdKey: String, action: String, nonce: Long): String {
+    fun signCommand(cmdKey: String, action: String, nonce: Long): String =
+        hmacHex(cmdKey, "$action|$nonce")
+
+    /**
+     * Computes the HMAC-SHA256 signature for an `update_pin` command.
+     *
+     * The new PIN is folded into the signed string — `update_pin|<newPin>|<nonce>` — so a tampered
+     * PIN fails verification on the device. This preimage must match the ESP32 firmware exactly.
+     *
+     * @param cmdKey The device's per-pairing command key (hex).
+     * @param newPin The new keypad PIN being set.
+     * @param nonce A unique, increasing number for replay protection.
+     * @return The hexadecimal signature string.
+     */
+    @OptIn(ExperimentalStdlibApi::class)
+    fun signUpdatePin(cmdKey: String, newPin: String, nonce: Long): String =
+        hmacHex(cmdKey, "${AppConstants.Command.UPDATE_PIN}|$newPin|$nonce")
+
+    /**
+     * Verifies the HMAC-SHA256 signature of an inbound guest OTP submission (Layer 3).
+     *
+     * The ESP32 signs `otp|nonce` with the shared [cmdKey]; the backend recomputes it and compares
+     * using a constant-time equality check. Callers must additionally enforce nonce monotonicity.
+     *
+     * @param cmdKey The device's per-pairing command key (hex).
+     * @param otp The submitted one-time password.
+     * @param nonce The device's outgoing nonce for this message.
+     * @param sig The hex signature accompanying the message.
+     * @return True if [sig] matches the recomputed signature.
+     */
+    @OptIn(ExperimentalStdlibApi::class)
+    fun verifyGuestOtp(cmdKey: String, otp: String, nonce: Long, sig: String): Boolean {
+        val expected = hmacHex(cmdKey, "$otp|$nonce")
+        return MessageDigest.isEqual(
+            expected.toByteArray(Charsets.UTF_8),
+            sig.lowercase(Locale.ROOT).toByteArray(Charsets.UTF_8)
+        )
+    }
+
+    /**
+     * Computes a lowercase-hex HMAC-SHA256 of [payload] using the hex-encoded [cmdKey].
+     */
+    @OptIn(ExperimentalStdlibApi::class)
+    private fun hmacHex(cmdKey: String, payload: String): String {
         val mac = Mac.getInstance("HmacSHA256")
         // Convert the lowercase hex string back to a ByteArray
-        val keyBytes = cmdKey.hexToByteArray(HexFormat.Default)
-        mac.init(SecretKeySpec(keyBytes, "HmacSHA256"))
-        val payload = "$action|$nonce"
+        mac.init(SecretKeySpec(cmdKey.hexToByteArray(HexFormat.Default), "HmacSHA256"))
         val sigBytes = mac.doFinal(payload.toByteArray(Charsets.UTF_8))
         return sigBytes.toHexString(HexFormat.Default).lowercase(Locale.ROOT)
     }

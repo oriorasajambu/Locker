@@ -44,4 +44,14 @@ interface LockMessagingRepository {
      * @param cmdKey The command key required for device communication.
      */
     suspend fun sendCommand(deviceId: String, action: LockAction, nonce: Long, cmdKey: String)
+
+    /**
+     * Publishes a signed `update_pin` command to a specific device.
+     *
+     * @param deviceId The ID of the target device.
+     * @param pin The new keypad PIN.
+     * @param nonce A unique number used to prevent replay attacks (part of the signed string).
+     * @param cmdKey The command key required for device communication.
+     */
+    suspend fun sendPinUpdate(deviceId: String, pin: String, nonce: Long, cmdKey: String)
 }

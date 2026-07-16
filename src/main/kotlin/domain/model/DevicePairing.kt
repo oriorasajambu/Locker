@@ -20,4 +20,5 @@ data class DevicePairing(
     val isActive: Boolean = true,
     val pairedAt: Long = System.currentTimeMillis(),
     val pin: String,
+    val lastNonce: Long = 0,
 )
