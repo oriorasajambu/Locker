@@ -1,69 +1,79 @@
 # 🔒 Minion Locker API
 
-Minion is a robust, secure, and scalable backend API built with Kotlin and Ktor. It provides a comprehensive set of RESTful endpoints for managing user data, authentication, and application resources.
+Minion is a secure, event-driven backend for **smart lock / IoT locker devices**, built with Kotlin and Ktor. It lets authenticated users pair with physical lock devices (e.g. ESP32) and control them in real time over MQTT — locking, unlocking, issuing one-time PINs, and tracking every lock event.
 
-## 📂 Project Structure
-
-The project follows a layered architecture (Domain, Data, Presentation) to ensure clean separation of concerns.
-
-```
-.
-├── README.md
-├── gradle/
-├── src/
-│   ├── main/
-│   │   ├── kotlin/
-│   │   │   ├── Application.kt             # Main application entry point and module configuration
-│   │   │   ├── constant/                  # Global constants (e.g., API prefixes)
-│   │   │   ├── data/                      # Data layer (Database interaction and DTOs)
-│   │   │   │   ├── datasource/             # Database connection logic (e.g., UserDataSource)
-│   │   │   │   ├── dto/                    # Data Transfer Objects (e.g., CreateUserRequest)
-│   │   │   │   ├── mapper/                 # Mappers between DB/Domain models
-│   │   │   │   └── repository/             # Repository implementations (e.g., UserRepositoryImpl)
-│   │   │   ├── domain/                    # Business logic layer (Models and Use Cases)
-│   │   │   │   ├── model/                  # Core domain entities (e.g., User, UserRole)
-│   │   │   │   └── usecase/               # Business logic executors (e.g., CreateUserUseCase)
-│   │   │   ├── exception/                 # Custom application exceptions (e.g., AppException)
-│   │   │   ├── plugin/                    # Ktor application plugins (e.g., configureCORS, configureKoin)
-│   │   │   ├── presentation/              # Routing and API endpoints (e.g., UserRoutes)
-│   │   │   └── utils/                     # Utility functions (e.g., ApiResponse, Validation)
-│   │   └── resources/                     # Configuration files (application.yaml, logback.xml)
-│   └── test/
-│       └── kotlin/                        # Unit and integration tests
-└── build.gradle.kts
-```
+The server exposes a RESTful API for user management, authentication, and device pairing, and runs a background MQTT pipeline that reacts to device telemetry, OTP requests, and pairing confirmations.
 
 ## 🚀 Features
 
-Minion is designed with a clean separation of concerns (Domain, Data, Presentation) and includes the following core features:
-
 | Feature | Description |
 | :--- | :--- |
-| **User Management** | Full CRUD operations for user accounts (Create, Read, Update, Delete). |
-| **Authentication** | Provides extension points for handling the Authorization header. |
-| **JWT Authentication** | Implements JSON Web Token (JWT) bearer authentication scheme for secure access. |
-| **Validation** | Comprehensive data validation using a custom `Validatable` system, mapping errors to HTTP 422. |
-| **Pagination** | Supports paginated retrieval of resources with configurable limits and offsets. |
+| **Authentication** | Sign up / login issuing JWT bearer tokens; passwords hashed with bcrypt. |
+| **Token Revocation** | Logout blacklists the token's `jti` so revoked tokens are rejected on every request. |
+| **Role-Based Access** | Admin-only routes for user management, device pairing, and OTP issuance. |
+| **Device Pairing** | Two-phase, asynchronous pairing: the server records intent and publishes a request over MQTT; the device confirms back and the pairing is finalized. |
+| **Lock Commands** | Send `LOCK` / `UNLOCK` commands to paired devices, signed with HMAC-SHA256 + nonce to prevent replay/forgery. |
+| **OTP / Guest PIN** | Issue one-time passwords; devices verify guest PINs over MQTT and receive `UNLOCK` / `DENY` responses. |
+| **Event Logging** | All lock and pairing events are persisted from the real-time MQTT stream. |
+| **MQTT Abuse Protection** | Rolling rate-limit drops messages from abusive publishers. |
+| **Validation** | Declarative `Validatable` rules map input errors to HTTP 422. |
+| **Pagination** | Paginated user retrieval with configurable page/limit. |
+| **API Docs** | OpenAPI spec + Swagger UI served by the app. |
 
 ## 🛠️ Tech Stack
 
-*   **Language:** Kotlin
-*   **Framework:** Ktor (Server)
-*   **Database:** Exposed SQL (Supports MySQL and SQLite)
+*   **Language:** Kotlin (JVM 17)
+*   **Framework:** Ktor (Netty engine)
+*   **Database:** Exposed ORM — MySQL (HikariCP pooling) or SQLite
+*   **Messaging:** MQTT (real-time device communication)
 *   **Dependency Injection:** Koin
+*   **Security:** JWT (java-jwt), bcrypt (jBCrypt), HMAC-SHA256 command signing
 *   **Serialization:** Kotlinx Serialization (JSON)
+*   **Caching:** Caffeine
+
+## 📂 Project Structure
+
+The project follows a Clean, layered architecture (Domain, Data, Presentation).
+
+```
+.
+├── src/main/kotlin/
+│   ├── Application.kt          # Entry point; wires all Ktor plugins in order
+│   ├── constant/               # Global constants (routes, messages, MQTT topics)
+│   ├── data/                   # Data layer
+│   │   ├── datasource/         # DB + MQTT data sources
+│   │   ├── dto/                # Request/response DTOs (with validation rules)
+│   │   ├── mapper/             # DB/domain/response mappers
+│   │   ├── repository/         # Repository implementations
+│   │   └── table/              # Exposed table & column definitions
+│   ├── domain/                 # Business logic layer
+│   │   ├── model/              # Core entities (User, DevicePairing, LockAction, …)
+│   │   ├── repository/         # Repository interfaces
+│   │   └── usecase/            # Single-responsibility business logic
+│   ├── di/module/              # Koin modules (Database, Mqtt, Repository, Security, UseCase)
+│   ├── exception/              # AppException / ValidationException
+│   ├── plugin/                 # Ktor plugin config (Koin, DB, Security, Mqtt, Routing, …)
+│   ├── presentation/routes/    # API routes (Auth, User, Device, LockCommand)
+│   ├── security/               # JWT, command signing, MQTT traffic control, hashing
+│   └── utils/                  # ApiResponse, pagination, validation framework
+├── src/main/resources/         # application.yaml, logback.xml, openapi.json
+└── src/test/kotlin/            # Unit & integration tests
+```
 
 ## ⚙️ Getting Started
 
 ### Prerequisites
 
-Ensure you have the following installed:
-*   Java Development Kit (JDK)
+*   Java Development Kit (JDK 17+)
 *   Gradle
+*   An MQTT broker (e.g. Mosquitto) reachable by the server
+*   MySQL (optional — SQLite works out of the box)
 
 ### Configuration
 
-The application uses `application.yaml` for configuration. You can override database settings using environment variables:
+Configuration lives in `src/main/resources/application.yaml` and can be overridden with environment variables.
+
+**Database**
 
 | Variable | Description | Default |
 | :--- | :--- | :--- |
@@ -72,12 +82,30 @@ The application uses `application.yaml` for configuration. You can override data
 | `DB_PORT` | Database port. | `3306` |
 | `DB_NAME` | Database name. | `db_locker` |
 | `DB_USER` | Database username. | `root` |
-| `DB_PASSWORD` | Database password. | (Empty) |
+| `DB_PASSWORD` | Database password. | (empty) |
+| `DB_POOL_SIZE` | HikariCP pool size (MySQL only). | `10` |
 | `SQLITE_PATH` | Path to the SQLite database file. | `./data/app.db` |
 
-## 🏃 Building & Running
+**Authentication (JWT)**
 
-To build or run the project, use one of the following Gradle tasks:
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `JWT_SECRET` | Signing secret — **override in production**. | `change-this-to-a-long-random-string` |
+
+Token issuer/audience/realm and a 24-hour expiry are set in `application.yaml`.
+
+**MQTT**
+
+| Variable | Description | Default |
+| :--- | :--- | :--- |
+| `MQTT_BROKER_URL` | MQTT broker URL. | `tcp://localhost:1883` |
+| `MQTT_CLIENT_ID` | Client ID for the server's MQTT connection. | `ktor-server-01` |
+| `MQTT_USERNAME` | MQTT username. | `backend_service` |
+| `MQTT_PASSWORD` | MQTT password. | (empty) |
+
+> ⚠️ **Security note:** The defaults above are for local development only. Supply a real `MQTT_PASSWORD` and `JWT_SECRET` via environment variables before deploying — no production secrets are committed to the repo.
+
+## 🏃 Building & Running
 
 | Task              | Description                                |
 |:------------------|:-------------------------------------------|
@@ -86,22 +114,99 @@ To build or run the project, use one of the following Gradle tasks:
 | `./gradlew build` | Compile and package the project artifacts. |
 | `./gradlew run`   | Run the server application.                |
 
-If the server starts successfully, you'll see the following output:
+On a successful start you'll see:
 
 ```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
+INFO  Application - Application started in 0.303 seconds.
+INFO  Application - Responding at http://0.0.0.0:8080
 ```
 
-## 🌐 API Endpoints Reference
+**Utility endpoints:** `GET /` (welcome), `GET /health`, and Swagger UI at `/swagger` (`GET /openapi.json`).
 
-All API endpoints are prefixed with `/api/v1`.
+## 🌐 REST API Reference
 
-| Method | Endpoint | Description | Request Body | Response |
+All API endpoints are prefixed with `/api/v1`. Endpoints marked 🔒 require a `Bearer` JWT; those marked 👑 additionally require the **ADMIN** role.
+
+### Authentication — `/auth`
+
+| Method | Endpoint | Auth | Description | Request Body |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/users` | Retrieves a list of all users. | None | `List<UserResponse>` |
-| `GET` | `/users/paged` | Retrieves a paginated list of users. | None | `PagedResponse<UserResponse>` |
-| `GET` | `/users/{id}` | Retrieves a single user by ID. | None | `UserResponse` |
-| `POST` | `/users` | Creates a new user. | `CreateUserRequest` | `UserResponse` (201 Created) |
-| `PUT` | `/users/{id}` | Updates an existing user's details. | `UpdateUserRequest` | `UserResponse` |
-| `DELETE` | `/users/{id}` | Deletes a user by ID. | None | Success (200 OK) |
+| `POST` | `/auth/signup` | — | Register a new user; returns a token. (201) | `SignUpRequest` |
+| `POST` | `/auth/login` | — | Authenticate; returns a token. | `LoginRequest` |
+| `POST` | `/auth/logout` | 🔒 | Revoke the current token. | None |
+
+### Users — `/users`
+
+| Method | Endpoint | Auth | Description | Request Body |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/users` | 🔒👑 | List all users. | None |
+| `GET` | `/users/paged?page={p}&limit={l}` | 🔒👑 | Paginated user list. | None |
+| `GET` | `/users/{id}` | 🔒👑 | Get a user by ID. | None |
+| `PUT` | `/users/{id}` | 🔒👑 | Update a user. | `UpdateUserRequest` |
+| `DELETE` | `/users/{id}` | 🔒👑 | Delete a user. | None |
+| `POST` | `/users/otp` | 🔒👑 | Issue a one-time PIN for a paired device. | `OtpRequest` |
+
+### Devices — `/devices`
+
+| Method | Endpoint | Auth | Description | Request Body |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/devices` | 🔒 | List devices paired to the current user. | None |
+| `POST` | `/devices/pair/initiate` | 🔒👑 | Initiate pairing (async, returns 202 Accepted). | `InitiateDevicePairingRequest` |
+
+### Locks — `/locks`
+
+| Method | Endpoint | Auth | Description | Request Body |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/locks/command` | 🔒 | Send a `LOCK`/`UNLOCK` command to a paired device. | `DeviceCommandRequest` |
+
+### Request Bodies
+
+```jsonc
+// SignUpRequest
+{ "name": "Jane", "email": "jane@example.com", "password": "min8chars", "referralCode": "optional" }
+
+// LoginRequest
+{ "email": "jane@example.com", "password": "min8chars" }
+
+// UpdateUserRequest
+{ "name": "Jane", "email": "jane@example.com", "password": "min8chars", "referralCode": "optional" }
+
+// InitiateDevicePairingRequest  (pin: 6–8 chars, deviceId: ≤64 chars)
+{ "deviceId": "lock-001", "deviceName": "Front Door", "pin": "123456" }
+
+// DeviceCommandRequest  (action: LOCK or UNLOCK)
+{ "deviceId": "lock-001", "action": "UNLOCK" }
+
+// OtpRequest
+{ "deviceId": "lock-001" }
+```
+
+## 📡 MQTT Topics
+
+Devices communicate over MQTT under the base topic `home/lock`. The server subscribes to device telemetry and publishes commands.
+
+| Direction | Topic | Purpose |
+| :--- | :--- | :--- |
+| Device → Server | `home/lock/+/log` | Lock event logs |
+| Device → Server | `home/lock/+/state` | Lock state updates |
+| Device → Server | `home/lock/+/status` | Device status updates |
+| Device → Server | `home/lock/+/guest_pin` | Guest PIN / OTP verification requests |
+| Device → Server | `home/lock/+/pairing-complete` | Pairing confirmation |
+| Server → Device | `home/lock/{deviceId}/paired` | Pairing payload (cmd key + PIN) |
+| Server → Device | `home/lock/{deviceId}/cmd` | Signed lock commands |
+
+### How pairing works
+
+1. An admin calls `POST /devices/pair/initiate`. The server generates a command key, publishes a `paired` message to the device, and stores a **PENDING** request with a 10-minute window (→ `202 Accepted`).
+2. The device confirms on `home/lock/{deviceId}/pairing-complete`.
+3. The background pipeline finalizes the pairing (idempotently), storing the `DevicePairing` record. Late/expired confirmations are logged and rejected.
+
+### How commands are secured
+
+Each command is signed with **HMAC-SHA256** over `action|nonce` using the device's per-pairing command key, so only the server holding that key can produce valid commands, and the nonce guards against replay.
+
+## 🧱 Architecture Notes
+
+*   **Plugin order matters** — `Application.module()` initializes Koin → Database → Serialization → Security → MQTT → StatusPages → CORS → CallLogging → Routing.
+*   **Real-time pipeline** — `StartLockMessagingUseCase` launches concurrent collectors (under a `supervisorScope`) for logs, state, status, OTP, and pairing events, then connects to the broker.
+*   **Errors** — a global StatusPages handler maps `AppException`/`ValidationException` to consistent `ApiResponse` JSON envelopes.
