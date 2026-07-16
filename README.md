@@ -210,3 +210,9 @@ Each command is signed with **HMAC-SHA256** over `action|nonce` using the device
 *   **Plugin order matters** — `Application.module()` initializes Koin → Database → Serialization → Security → MQTT → StatusPages → CORS → CallLogging → Routing.
 *   **Real-time pipeline** — `StartLockMessagingUseCase` launches concurrent collectors (under a `supervisorScope`) for logs, state, status, OTP, and pairing events, then connects to the broker.
 *   **Errors** — a global StatusPages handler maps `AppException`/`ValidationException` to consistent `ApiResponse` JSON envelopes.
+
+## 📝 Notes & Open Decisions
+
+Design notes and pending decisions live in [`docs/notes/`](docs/notes/):
+
+*   [Non-admin access returns 401, not 403](docs/notes/non-admin-status-code.md) — open decision on the status code returned when an authenticated non-admin hits an admin-only route.
