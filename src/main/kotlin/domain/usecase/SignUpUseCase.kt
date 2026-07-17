@@ -1,4 +1,5 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
 import id.minion.domain.model.User
 import id.minion.domain.repository.UserRepository
@@ -39,7 +40,7 @@ class SignUpUseCase(
     ): User {
         val normalizedEmail = email.trim().lowercase()
         repository.findByEmail(normalizedEmail)?.let {
-            throw AppException.Conflict("Email '$normalizedEmail' is already registered")
+            throw AppException.Conflict(Msg.EmailAlreadyRegistered(normalizedEmail))
         }
         return repository.create(
             User(

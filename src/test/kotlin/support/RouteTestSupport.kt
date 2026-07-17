@@ -6,6 +6,7 @@ import id.minion.domain.model.User
 import id.minion.domain.model.UserRole
 import id.minion.domain.repository.TokenBlacklistRepository
 import id.minion.domain.usecase.*
+import id.minion.i18n.Localizer
 import id.minion.plugin.configureRouting
 import id.minion.plugin.configureSecurity
 import id.minion.plugin.configureSerialization
@@ -143,6 +144,7 @@ private fun testModule(mocks: RouteMocks) = module {
     single { JwtConfig(TEST_SECRET, TEST_ISSUER, TEST_AUDIENCE, TEST_REALM, TEST_EXPIRES_MS) }
     single { JwtService(get()) }
     single { PasswordHasher() }
+    single { Localizer() }
     single<TokenBlacklistRepository> { mocks.tokenBlacklistRepository }
     single { mocks.signUpUseCase }
     single { mocks.loginUseCase }

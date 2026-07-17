@@ -1,4 +1,5 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
 import id.minion.domain.repository.DevicePairingRepository
 import id.minion.domain.repository.LockMessagingRepository
@@ -28,11 +29,11 @@ class UpdatePinUseCase(
      */
     suspend operator fun invoke(userId: Int, deviceId: String, pin: String) {
         val device = devicePairRepository.findByUserAndDevice(userId, deviceId)
-            ?: throw AppException.NotFound("device not found")
+            ?: throw AppException.NotFound(Msg.DeviceNotFound)
         // Persist first: if the pairing vanished since the lookup (0 rows updated), fail before
         // publishing so we never report success while the stored PIN is unchanged. Idempotent on retry.
         if (!devicePairRepository.updatePin(userId, deviceId, pin)) {
-            throw AppException.NotFound("device not found")
+            throw AppException.NotFound(Msg.DeviceNotFound)
         }
         messagingRepository.sendPinUpdate(deviceId, pin, System.currentTimeMillis(), device.cmdKey)
     }

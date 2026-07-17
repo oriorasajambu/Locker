@@ -1,4 +1,5 @@
 package id.minion.data.dto
+import id.minion.i18n.Msg
 
 import id.minion.constant.AppConstants
 import id.minion.utils.validation.Validatable
@@ -28,9 +29,9 @@ data class InitiateDevicePairingRequest(
     val pin: String
 ) : Validatable {
     override fun Validator.rules() {
-        rule("deviceId", deviceId.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
-        rule("deviceId", deviceId.length <= 64) { AppConstants.Message.EXCEED_CHAR_MESSAGE.format(64) }
-        rule("deviceName", deviceName == null || deviceName.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule("deviceId", deviceId.isNotBlank(), Msg.Blank)
+        rule("deviceId", deviceId.length <= 64, Msg.ExceedChars(64))
+        rule("deviceName", deviceName == null || deviceName.isNotBlank(), Msg.Blank)
         pinRules(pin)
     }
 }
@@ -40,14 +41,10 @@ data class InitiateDevicePairingRequest(
  * firmware's length bounds. Mirrors the ESP32 keypad PIN contract.
  */
 fun Validator.pinRules(pin: String) {
-    rule("pin", pin.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
-    rule("pin", pin.all { it in '0'..'9' }) { AppConstants.Message.PIN_DIGITS_ONLY }
-    rule("pin", pin.length >= AppConstants.Pin.MIN_LENGTH) {
-        AppConstants.Message.MINIMUM_CHAR_MESSAGE.format(AppConstants.Pin.MIN_LENGTH)
-    }
-    rule("pin", pin.length <= AppConstants.Pin.MAX_LENGTH) {
-        AppConstants.Message.EXCEED_CHAR_MESSAGE.format(AppConstants.Pin.MAX_LENGTH)
-    }
+    rule("pin", pin.isNotBlank(), Msg.Blank)
+    rule("pin", pin.all { it in '0'..'9' }, Msg.PinDigitsOnly)
+    rule("pin", pin.length >= AppConstants.Pin.MIN_LENGTH, Msg.MinChars(AppConstants.Pin.MIN_LENGTH))
+    rule("pin", pin.length <= AppConstants.Pin.MAX_LENGTH, Msg.ExceedChars(AppConstants.Pin.MAX_LENGTH))
 }
 
 /**
@@ -62,7 +59,7 @@ data class UpdatePinRequest(
     val pin: String
 ) : Validatable {
     override fun Validator.rules() {
-        rule("deviceId", deviceId.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule("deviceId", deviceId.isNotBlank(), Msg.Blank)
         pinRules(pin)
     }
 }

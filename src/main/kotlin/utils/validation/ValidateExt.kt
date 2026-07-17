@@ -1,5 +1,6 @@
 package id.minion.utils.validation
 
+import id.minion.exception.FieldError
 import id.minion.exception.ValidationException
 
 /**
@@ -18,11 +19,11 @@ fun Validatable.validate() {
  * Error paths are prefixed with the item index: `[0].field: message`.
  */
 fun <T : Validatable> List<T>.validateBatch() {
-    val allErrors = mutableListOf<String>()
+    val allErrors = mutableListOf<FieldError>()
     forEachIndexed { index, item ->
         val validator = Validator()
         with(item) { validator.rules() }
-        validator.collectErrors().forEach { allErrors.add("[$index].$it") }
+        validator.collectErrors().forEach { allErrors.add(it.copy(field = "[$index].${it.field}")) }
     }
     if (allErrors.isNotEmpty()) throw ValidationException(allErrors)
 }

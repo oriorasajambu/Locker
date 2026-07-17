@@ -1,4 +1,5 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.OtpRequest
 import id.minion.data.dto.OtpResponse
@@ -124,7 +125,7 @@ class UserRoutesTest {
     fun `GET user by id when not found returns 404`() {
         val mocks = RouteMocks()
         // Given the requested user does not exist
-        coEvery { mocks.getUserByIdUseCase(999) } throws AppException.NotFound("User not found")
+        coEvery { mocks.getUserByIdUseCase(999) } throws AppException.NotFound(Msg.UserNotFound)
         routeTest(mocks) {
             // When the admin fetches it
             val response = client.get("/api/v1/users/999") { bearerAuth(adminToken()) }
@@ -202,7 +203,7 @@ class UserRoutesTest {
     fun `DELETE user that is not the admin's child returns 404`() {
         val mocks = RouteMocks()
         // Given the target is not a child of the requesting admin (scoped delete found nothing)
-        coEvery { mocks.deleteUserUseCase(any(), any()) } throws AppException.NotFound("User not found")
+        coEvery { mocks.deleteUserUseCase(any(), any()) } throws AppException.NotFound(Msg.UserNotFound)
         routeTest(mocks) {
             // When the admin attempts to delete it
             val response = client.delete("/api/v1/users/999") { bearerAuth(adminToken()) }
@@ -246,7 +247,7 @@ class UserRoutesTest {
     fun `POST otp for unpaired device returns 404`() {
         val mocks = RouteMocks()
         // Given the device is not paired to any user
-        coEvery { mocks.createOtpUseCase(any(), any()) } throws AppException.NotFound("device not found")
+        coEvery { mocks.createOtpUseCase(any(), any()) } throws AppException.NotFound(Msg.DeviceNotFound)
         routeTest(mocks) {
             // When the admin requests an OTP
             val response = client.post("/api/v1/users/otp") {

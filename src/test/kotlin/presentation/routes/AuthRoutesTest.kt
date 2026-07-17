@@ -1,4 +1,5 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.AuthResponse
 import id.minion.data.dto.LoginRequest
@@ -49,7 +50,7 @@ class AuthRoutesTest {
         val mocks = RouteMocks()
         // Given the email is already registered
         coEvery { mocks.signUpUseCase(any(), any(), any(), any()) } throws
-            AppException.Conflict("Email 'jane@minion.id' already in use")
+            AppException.Conflict(Msg.EmailAlreadyRegistered("jane@minion.id"))
         routeTest(mocks) {
             // When a sign-up request is posted
             val response = client.post("/api/v1/auth/signup") {
@@ -102,7 +103,7 @@ class AuthRoutesTest {
     fun `POST login with wrong credentials returns 401`() {
         val mocks = RouteMocks()
         // Given credentials that do not match any user
-        coEvery { mocks.loginUseCase(any(), any()) } throws AppException.Unauthorized("Invalid email or password")
+        coEvery { mocks.loginUseCase(any(), any()) } throws AppException.Unauthorized(Msg.InvalidCredentials)
         routeTest(mocks) {
             // When the login request is posted
             val response = client.post("/api/v1/auth/login") {
@@ -118,7 +119,7 @@ class AuthRoutesTest {
     fun `POST login for deactivated account returns 403`() {
         val mocks = RouteMocks()
         // Given the account exists but is deactivated
-        coEvery { mocks.loginUseCase(any(), any()) } throws AppException.Forbidden("Account is deactivated")
+        coEvery { mocks.loginUseCase(any(), any()) } throws AppException.Forbidden(Msg.AccountDeactivated)
         routeTest(mocks) {
             // When the login request is posted
             val response = client.post("/api/v1/auth/login") {

@@ -1,6 +1,6 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.data.dto.InitiateDevicePairingRequest
 import id.minion.data.dto.UpdatePinRequest
 import id.minion.data.dto.toResponse
@@ -14,6 +14,7 @@ import id.minion.utils.inject
 import id.minion.utils.referredById
 import id.minion.utils.respondCatching
 import id.minion.utils.role
+import id.minion.utils.t
 import id.minion.utils.userId
 import id.minion.utils.validation.validate
 import io.ktor.http.*
@@ -46,7 +47,7 @@ fun Route.deviceRoutes() {
                 call.respondCatching(payloadName = "GetDevices") {
                     val userId = call.referredById
                         ?: call.userId
-                        ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                        ?: throw AppException.NotFound(Msg.UserNotFound)
                     getAllDevices(userId).toResponse()
                 }
             }
@@ -69,8 +70,8 @@ fun Route.deviceRoutes() {
                     payloadName = "InitiateDevicePairing",
                     successStatus = HttpStatusCode.Accepted // 202 — pairing is async now
                 ) {
-                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
-                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(Msg.Unauthorized)
+                    val userId = call.userId ?: throw AppException.NotFound(Msg.UserNotFound)
                     val request = call.receive<InitiateDevicePairingRequest>()
                     request.validate()
                     initiatePairing(userId, request.deviceId, request.deviceName, request.pin).toResponse()
@@ -91,12 +92,12 @@ fun Route.deviceRoutes() {
              */
             post("/pin") {
                 call.respondCatching(payloadName = "UpdatePin") {
-                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(AppConstants.Message.UNAUTHORIZED)
-                    val userId = call.userId ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                    if (call.role != UserRole.ADMIN) throw AppException.Unauthorized(Msg.Unauthorized)
+                    val userId = call.userId ?: throw AppException.NotFound(Msg.UserNotFound)
                     val request = call.receive<UpdatePinRequest>()
                     request.validate()
                     updatePin(userId, request.deviceId, request.pin)
-                    mapOf("status" to "PIN update published successfully")
+                    mapOf("status" to call.t(Msg.PinUpdatePublished))
                 }
             }
         }

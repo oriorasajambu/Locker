@@ -2,6 +2,7 @@ package id.minion.utils
 
 import id.minion.exception.AppException
 import id.minion.exception.ValidationException
+import id.minion.i18n.Msg
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.response.*
@@ -17,14 +18,16 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 suspend fun ApplicationCall.errorMapper(cause: Throwable) {
     when (cause) {
-        is ValidationException ->
-            respond(HttpStatusCode.UnprocessableEntity, ApiResponse.error(cause.message ?: "Validation failed"))
+        is ValidationException -> {
+            val message = cause.errors.joinToString(", ") { "${it.field}: ${t(it.msg)}" }
+            respond(HttpStatusCode.UnprocessableEntity, ApiResponse.error(message))
+        }
 
         is AppException ->
-            respond(cause.toHttpStatus(), ApiResponse.error(cause.message ?: "Error"))
+            respond(cause.toHttpStatus(), ApiResponse.error(t(cause.msg)))
 
         else ->
-            respond(HttpStatusCode.InternalServerError, ApiResponse.error("Internal server error"))
+            respond(HttpStatusCode.InternalServerError, ApiResponse.error(t(Msg.Internal)))
     }
 }
 
@@ -60,7 +63,7 @@ suspend inline fun <reified T : Any?> ApplicationCall.respondCatching(
 ) {
     runCatching { block() }
         .onSuccess { data ->
-            respond(successStatus, ApiResponse.success(data))
+            respond(successStatus, ApiResponse.success(data, t(Msg.Success)))
         }
         .onFailure { cause ->
             if (cause is CancellationException) throw cause

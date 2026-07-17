@@ -23,6 +23,7 @@ fun Application.configureKoin() {
             repositoryModule,
             useCaseModule,
             securityModule(environment.config),
+            localizationModule,
         )
     }
 }

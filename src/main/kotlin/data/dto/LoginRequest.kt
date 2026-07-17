@@ -1,6 +1,6 @@
 package id.minion.data.dto
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.data.table.UserColumn
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator
@@ -21,12 +21,8 @@ data class LoginRequest(
     val password: String
 ) : Validatable {
     override fun Validator.rules() {
-        rule(UserColumn.EMAIL, email.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
-        rule(UserColumn.PASSWORD, password.isNotBlank()) {
-            AppConstants.Message.BLANK_MESSAGE
-        }
-        rule(UserColumn.PASSWORD, password.length >= 8) {
-            AppConstants.Message.MINIMUM_CHAR_MESSAGE.format(8)
-        }
+        rule(UserColumn.EMAIL, email.isNotBlank(), Msg.Blank)
+        rule(UserColumn.PASSWORD, password.isNotBlank(), Msg.Blank)
+        rule(UserColumn.PASSWORD, password.length >= 8, Msg.MinChars(8))
     }
 }

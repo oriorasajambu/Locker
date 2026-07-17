@@ -1,4 +1,5 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.DeviceCommandRequest
 import id.minion.domain.model.LockAction
@@ -40,7 +41,7 @@ class LockCommandRouteTest {
     fun `POST command for unpaired device returns 400`() {
         val mocks = RouteMocks()
         // Given the device is not paired to the user
-        coEvery { mocks.sendLockCommandUseCase(any(), any(), any()) } throws AppException.BadRequest("Device not found")
+        coEvery { mocks.sendLockCommandUseCase(any(), any(), any()) } throws AppException.BadRequest(Msg.DeviceNotFound)
         routeTest(mocks) {
             // When the user sends the command
             val response = client.post("/api/v1/locks/command") {

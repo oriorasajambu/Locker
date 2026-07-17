@@ -1,4 +1,5 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.DevicePairingRequest
 import id.minion.data.dto.DevicePairingRequestResponse
@@ -101,7 +102,7 @@ class DeviceRoutesTest {
         val mocks = RouteMocks()
         // Given the device is already paired to the user
         coEvery { mocks.initiateDevicePairingUseCase(any(), any(), any(), any()) } throws
-            AppException.Conflict("You have already paired device 'lock-001'")
+            AppException.Conflict(Msg.DeviceAlreadyPaired("lock-001"))
         routeTest(mocks) {
             // When the admin initiates pairing
             val response = client.post("/api/v1/devices/pair/initiate") {
@@ -183,7 +184,7 @@ class DeviceRoutesTest {
     fun `POST pin for a device not paired to the caller returns 404`() {
         val mocks = RouteMocks()
         // Given the device is not paired to the requesting admin
-        coEvery { mocks.updatePinUseCase(any(), any(), any()) } throws AppException.NotFound("device not found")
+        coEvery { mocks.updatePinUseCase(any(), any(), any()) } throws AppException.NotFound(Msg.DeviceNotFound)
         routeTest(mocks) {
             // When the admin changes the PIN
             val response = client.post("/api/v1/devices/pin") {

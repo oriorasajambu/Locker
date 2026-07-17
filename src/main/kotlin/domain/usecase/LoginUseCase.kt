@@ -1,4 +1,5 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
 import id.minion.domain.model.User
 import id.minion.domain.repository.UserRepository
@@ -35,14 +36,14 @@ class LoginUseCase(
         // Same error for "no such user" and "wrong password" — avoids leaking
         // which emails are registered (user enumeration).
         val user = repository.findByEmail(email.trim().lowercase())
-            ?: throw AppException.Unauthorized("Invalid email or password")
+            ?: throw AppException.Unauthorized(Msg.InvalidCredentials)
 
         if (!user.isActive) {
-            throw AppException.Forbidden("Account is deactivated")
+            throw AppException.Forbidden(Msg.AccountDeactivated)
         }
 
         if (!passwordHasher.verify(rawPassword, user.passwordHash)) {
-            throw AppException.Unauthorized("Invalid email or password")
+            throw AppException.Unauthorized(Msg.InvalidCredentials)
         }
 
         return user

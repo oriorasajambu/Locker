@@ -1,11 +1,12 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.data.dto.DeviceCommandRequest
 import id.minion.domain.usecase.SendLockCommandUseCase
 import id.minion.exception.AppException
 import id.minion.utils.referredById
 import id.minion.utils.respondCatching
+import id.minion.utils.t
 import id.minion.utils.userId
 import id.minion.utils.validation.validate
 import io.ktor.server.auth.*
@@ -38,11 +39,11 @@ fun Route.lockCommandRoutes() {
                 call.respondCatching {
                     val userId = call.referredById
                         ?: call.userId
-                        ?: throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+                        ?: throw AppException.NotFound(Msg.UserNotFound)
                     val request = call.receive<DeviceCommandRequest>()
                     request.validate()
                     sendLockCommandUseCase(userId, request.deviceId, request.action)
-                    mapOf("status" to "Command published successfully")
+                    mapOf("status" to call.t(Msg.CommandPublished))
                 }
             }
         }

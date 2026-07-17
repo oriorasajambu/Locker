@@ -1,10 +1,12 @@
 package id.minion.plugin
 
 import id.minion.constant.AppConstants
+import id.minion.i18n.Msg
 import id.minion.presentation.routes.authRoutes
 import id.minion.presentation.routes.deviceRoutes
 import id.minion.presentation.routes.lockCommandRoutes
 import id.minion.presentation.routes.userRoutes
+import id.minion.utils.t
 import io.ktor.http.*
 import io.ktor.openapi.*
 import io.ktor.server.application.*
@@ -22,7 +24,7 @@ import io.ktor.server.routing.*
 fun Application.configureRouting() {
     routing {
         get("/") {
-            call.respond(HttpStatusCode.OK, "Welcome to Minion API")
+            call.respond(HttpStatusCode.OK, call.t(Msg.Welcome))
         }
         get("/health") {
             call.respondText("OK")

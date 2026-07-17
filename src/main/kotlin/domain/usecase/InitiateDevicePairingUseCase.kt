@@ -1,4 +1,5 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.DevicePairingRequest
 import id.minion.domain.repository.DevicePairingMessagingRepository
@@ -42,12 +43,12 @@ class InitiateDevicePairingUseCase(
         pin: String
     ): DevicePairingRequest {
         pairingRepository.findByUserAndDevice(userId, deviceId)?.let {
-            throw AppException.Conflict("You have already paired device '$deviceId'")
+            throw AppException.Conflict(Msg.DeviceAlreadyPaired(deviceId))
         }
 
         requestRepository.findActivePendingByDeviceId(deviceId)?.let { existing ->
             if (existing.userId != userId) {
-                throw AppException.Conflict("Device '$deviceId' is currently being paired by another user")
+                throw AppException.Conflict(Msg.DeviceBeingPaired(deviceId))
             }
         }
 
