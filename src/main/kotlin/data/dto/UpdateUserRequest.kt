@@ -1,6 +1,6 @@
 package id.minion.data.dto
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.data.table.UserColumn
 import id.minion.utils.isValidEmail
 import id.minion.utils.validation.Validatable
@@ -33,23 +33,11 @@ data class UpdateUserRequest(
      * and ensuring the email format is valid.
      */
     override fun Validator.rules() {
-        rule(UserColumn.NAME, name.isNotBlank()) {
-            AppConstants.Message.BLANK_MESSAGE
-        }
-        rule(UserColumn.NAME, name.length <= UserColumn.MAX_NAME_LENGTH) {
-            AppConstants.Message.EXCEED_CHAR_MESSAGE.format(UserColumn.MAX_NAME_LENGTH)
-        }
-        rule(UserColumn.EMAIL, email.isValidEmail()) {
-            AppConstants.Message.NOT_VALID_EMAIL_MESSAGE
-        }
-        rule(UserColumn.EMAIL, email.length <= UserColumn.MAX_EMAIL_LENGTH) {
-            AppConstants.Message.EXCEED_CHAR_MESSAGE.format(UserColumn.MAX_EMAIL_LENGTH)
-        }
-        rule(UserColumn.PASSWORD, password.isNotBlank()) {
-            AppConstants.Message.BLANK_MESSAGE
-        }
-        rule(UserColumn.PASSWORD, password.length >= 8) {
-            AppConstants.Message.MINIMUM_CHAR_MESSAGE.format(8)
-        }
+        rule(UserColumn.NAME, name.isNotBlank(), Msg.Blank)
+        rule(UserColumn.NAME, name.length <= UserColumn.MAX_NAME_LENGTH, Msg.ExceedChars(UserColumn.MAX_NAME_LENGTH))
+        rule(UserColumn.EMAIL, email.isValidEmail(), Msg.InvalidEmail)
+        rule(UserColumn.EMAIL, email.length <= UserColumn.MAX_EMAIL_LENGTH, Msg.ExceedChars(UserColumn.MAX_EMAIL_LENGTH))
+        rule(UserColumn.PASSWORD, password.isNotBlank(), Msg.Blank)
+        rule(UserColumn.PASSWORD, password.length >= 8, Msg.MinChars(8))
     }
 }

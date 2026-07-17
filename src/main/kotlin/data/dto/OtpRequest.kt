@@ -1,6 +1,6 @@
 package id.minion.data.dto
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.data.table.OtpColumn
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator
@@ -19,6 +19,6 @@ data class OtpRequest(
     val deviceId: String
 ) : Validatable {
     override fun Validator.rules() {
-        rule(OtpColumn.DEVICE_ID, deviceId.isNotBlank()) { AppConstants.Message.BLANK_MESSAGE }
+        rule(OtpColumn.DEVICE_ID, deviceId.isNotBlank(), Msg.Blank)
     }
 }

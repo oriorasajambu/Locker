@@ -1,6 +1,6 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.domain.repository.UserRepository
 import id.minion.exception.AppException
 
@@ -26,7 +26,7 @@ class DeleteUserUseCase(private val repository: UserRepository) {
      */
     suspend operator fun invoke(parentId: Int, childId: Int): Boolean {
         if (!repository.delete(childId, parentId)) {
-            throw AppException.NotFound(AppConstants.Message.USER_NOT_FOUND)
+            throw AppException.NotFound(Msg.UserNotFound)
         }
         return true
     }

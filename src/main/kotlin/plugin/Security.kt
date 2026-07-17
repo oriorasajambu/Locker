@@ -1,8 +1,10 @@
 package id.minion.plugin
 
 import id.minion.domain.repository.TokenBlacklistRepository
+import id.minion.i18n.Msg
 import id.minion.security.JwtService
 import id.minion.utils.ApiResponse
+import id.minion.utils.t
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
@@ -36,7 +38,7 @@ fun Application.configureSecurity() {
             challenge { _, _ ->
                 call.respond(
                     HttpStatusCode.Unauthorized,
-                    ApiResponse.error("Token is missing, invalid, expired, or has been logged out")
+                    ApiResponse.error(call.t(Msg.JwtChallenge))
                 )
             }
         }

@@ -1,4 +1,5 @@
 package id.minion.domain.usecase
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.OtpResponse
 import id.minion.domain.repository.DevicePairingRepository
@@ -31,7 +32,7 @@ class CreateOtpUseCase(
      */
     suspend operator fun invoke(userId: Int, deviceId: String): OtpResponse {
         devicePairRepository.findByUserAndDevice(userId, deviceId)
-            ?: throw AppException.NotFound("device not found")
+            ?: throw AppException.NotFound(Msg.DeviceNotFound)
         return repository.createOtp(userId, deviceId)
     }
 }

@@ -1,4 +1,5 @@
 package id.minion.presentation.routes
+import id.minion.i18n.Msg
 
 import id.minion.data.dto.AuthResponse
 import id.minion.data.dto.LoginRequest
@@ -85,8 +86,8 @@ fun Route.authRoutes() {
             post("/logout") {
                 call.respondCatching(payloadName = "Logout") {
                     val principal = call.principal<JWTPrincipal>()!!
-                    val jti = principal.payload.id ?: throw AppException.BadRequest("Token has no jti claim")
-                    val expiresAt = principal.expiresAt?.time ?: throw AppException.BadRequest("Token has no expiry")
+                    val jti = principal.payload.id ?: throw AppException.BadRequest(Msg.TokenNoJti)
+                    val expiresAt = principal.expiresAt?.time ?: throw AppException.BadRequest(Msg.TokenNoExpiry)
                     logout(jti, expiresAt)
                     null // 200 OK, data: null
                 }

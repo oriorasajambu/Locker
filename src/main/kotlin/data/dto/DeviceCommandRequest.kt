@@ -1,6 +1,6 @@
 package id.minion.data.dto
+import id.minion.i18n.Msg
 
-import id.minion.constant.AppConstants
 import id.minion.domain.model.LockAction
 import id.minion.utils.validation.Validatable
 import id.minion.utils.validation.Validator
@@ -20,9 +20,7 @@ data class DeviceCommandRequest(
     val action: LockAction
 ): Validatable {
     override fun Validator.rules() {
-        rule("deviceId", deviceId.isNotEmpty()) { AppConstants.Message.BLANK_MESSAGE }
-        rule("action", action in setOf(LockAction.LOCK, LockAction.UNLOCK)) {
-            "must be LOCK or UNLOCK"
-        }
+        rule("deviceId", deviceId.isNotEmpty(), Msg.Blank)
+        rule("action", action in setOf(LockAction.LOCK, LockAction.UNLOCK), Msg.ActionLockOrUnlock)
     }
 }

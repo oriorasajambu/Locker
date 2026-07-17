@@ -7,8 +7,9 @@ package id.minion.exception
  * caught by the global exception handler (e.g., in {@link id.minion.plugin.StatusPage})
  * and mapped to a 422 Unprocessable Entity HTTP status code.
  *
- * @property errors A list of human-readable error messages, one for each failed field.
+ * @property errors One [FieldError] per failed field, carrying a localization key + args. The
+ *   exception's own message joins field+key for logging; user-facing text is resolved at the boundary.
  */
 class ValidationException(
-    val errors: List<String>
-) : IllegalArgumentException(errors.joinToString(", "))
+    val errors: List<FieldError>
+) : IllegalArgumentException(errors.joinToString(", ") { "${it.field}: ${it.msg.key}" })
