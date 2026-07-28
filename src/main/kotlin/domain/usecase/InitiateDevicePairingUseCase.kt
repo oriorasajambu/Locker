@@ -53,15 +53,7 @@ class InitiateDevicePairingUseCase(
         }
 
         val cmdKey = CommandSigner.generateCmdKey()
-        messagingRepository.publishPaired(
-            deviceId,
-            userId,
-            System.currentTimeMillis(),
-            cmdKey,
-            pin
-        )
-
-        return requestRepository.create(
+        val request = requestRepository.create(
             DevicePairingRequest(
                 userId = userId,
                 deviceId = deviceId,
@@ -71,6 +63,16 @@ class InitiateDevicePairingUseCase(
                 expiresAt = System.currentTimeMillis() + PAIRING_WINDOW_MS
             )
         )
+
+        messagingRepository.publishPaired(
+            deviceId,
+            userId,
+            System.currentTimeMillis(),
+            cmdKey,
+            pin
+        )
+
+        return request
     }
 
     companion object {
