@@ -80,11 +80,35 @@
             "type": "string",
             "format": "email",
             "example": "john.doe@example.com"
+          },
+          "referralCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "USER1234"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "USER"
+            ],
+            "example": "USER"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "createdAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds.",
+            "example": 1783320402000
           }
         }
       },
       "DevicePairingResponse": {
         "type": "object",
+        "description": "A finalized pairing between a user and a device.",
         "properties": {
           "id": {
             "type": "integer",
@@ -92,20 +116,57 @@
           },
           "deviceId": {
             "type": "string",
-            "example": "dev_mac_0011223344"
+            "example": "lock-001"
           },
           "deviceName": {
             "type": "string",
-            "example": "Living Room Minion Hub"
+            "nullable": true,
+            "example": "Front Door"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "pairedAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds.",
+            "example": 1783320402000
+          }
+        }
+      },
+      "DevicePairingRequestResponse": {
+        "type": "object",
+        "description": "A pending pairing request, returned while the device has yet to confirm.",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "example": "lock-001"
           },
           "status": {
             "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "EXPIRED"
+            ],
             "example": "PENDING"
           },
-          "createdAt": {
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Epoch milliseconds. The pairing window is 10 minutes.",
+            "example": 1783320402000
+          }
+        }
+      },
+      "StatusResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
             "type": "string",
-            "format": "date-time",
-            "example": "2026-07-07T14:15:00Z"
+            "description": "Localized confirmation message, per the request's Accept-Language header.",
+            "example": "Command published successfully"
           }
         }
       },
@@ -233,8 +294,11 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request - Validation or payload constraints failed"
+          "409": {
+            "description": "Conflict - The email is already registered"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation constraints failed (blank fields, invalid email, password under 8 characters)"
           }
         }
       }
@@ -333,7 +397,7 @@
     "/api/v1/users": {
       "get": {
         "summary": "Get all users",
-        "description": "Retrieves all users associated with the authenticated user context.",
+        "description": "Retrieves all users associated with the authenticated user context.\n\nRequires the ADMIN role.",
         "security": [
           {
             "BearerAuth": []
@@ -355,7 +419,7 @@
     "/api/v1/users/paged": {
       "get": {
         "summary": "Get paginated users",
-        "description": "Retrieves a paginated list of users using page and limit query boundaries.",
+        "description": "Retrieves a paginated list of users using page and limit query boundaries.\n\nRequires the ADMIN role.",
         "security": [
           {
             "BearerAuth": []
@@ -378,9 +442,9 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "default": 10
+              "default": 20
             },
-            "description": "Number of users per page"
+            "description": "Number of users per page. Note: unlike the log endpoints, this value is not currently clamped to a maximum."
           }
         ],
         "responses": {
@@ -396,6 +460,7 @@
     "/api/v1/users/{id}": {
       "get": {
         "summary": "Get user by ID",
+        "description": "Requires the ADMIN role.",
         "security": [
           {
             "BearerAuth": []
@@ -471,7 +536,13 @@
             "description": "User updated successfully"
           },
           "400": {
-            "description": "Validation failed / Invalid payload structure"
+            "description": "Bad Request - ID must be an integer"
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token, or the caller is not an ADMIN"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation constraints failed"
           }
         }
       },
@@ -497,7 +568,10 @@
             "description": "User deleted successfully"
           },
           "400": {
-            "description": "Invalid ID value"
+            "description": "Bad Request - ID must be an integer"
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token, or the caller is not an ADMIN"
           }
         }
       }
@@ -505,6 +579,7 @@
     "/api/v1/users/otp": {
       "post": {
         "summary": "Create OTP",
+        "description": "Issues a one-time PIN for a device paired to the requesting admin.\n\nRequires the ADMIN role.",
         "security": [
           {
             "BearerAuth": []
@@ -532,8 +607,58 @@
           "200": {
             "description": "OTP generated and assigned"
           },
-          "400": {
-            "description": "Validation failed"
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token, or the caller is not an ADMIN"
+          },
+          "404": {
+            "description": "The device is not paired to the caller, or the user context was not found"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation constraints failed"
+          }
+        }
+      }
+    },
+    "/api/v1/devices": {
+      "get": {
+        "summary": "Get paired devices",
+        "description": "Lists every device paired to the authenticated caller. Requires only a valid JWT — the owner is resolved as referredById ?: userId, so a referred account lists its parent's devices.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the paired device list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/DevicePairingResponse"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token"
+          },
+          "404": {
+            "description": "User context not found"
           }
         }
       }
@@ -541,7 +666,7 @@
     "/api/v1/devices/pair/initiate": {
       "post": {
         "summary": "Initiate Device Pairing",
-        "description": "Records pairing intent asynchronously for the authenticated user and device. Does not perform the actual linking immediately.",
+        "description": "Records pairing intent asynchronously for the authenticated user and device, and publishes a pairing payload over MQTT. Does not perform the actual linking immediately — the device confirms on home/lock/{deviceId}/pairing-complete and the background pipeline finalizes it. The pairing window is 10 minutes.\n\nRequires the ADMIN role.",
         "security": [
           {
             "BearerAuth": []
@@ -555,16 +680,27 @@
                 "type": "object",
                 "required": [
                   "deviceId",
-                  "deviceName"
+                  "pin"
                 ],
                 "properties": {
                   "deviceId": {
                     "type": "string",
-                    "example": "dev_mac_0011223344"
+                    "maxLength": 64,
+                    "example": "lock-001"
                   },
                   "deviceName": {
                     "type": "string",
-                    "example": "Living Room Minion Hub"
+                    "nullable": true,
+                    "description": "Optional, but must not be blank when supplied.",
+                    "example": "Front Door"
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6,8}$",
+                    "minLength": 6,
+                    "maxLength": 8,
+                    "description": "Keypad PIN, digits only. Mirrors the ESP32 firmware's length bounds.",
+                    "example": "123456"
                   }
                 }
               }
@@ -577,19 +713,106 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DevicePairingResponse"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/DevicePairingRequestResponse"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
-          "400": {
-            "description": "Bad Request - Invalid device ID or validation constraints failed"
-          },
           "401": {
-            "description": "Unauthorized - Missing or invalid JWT token"
+            "description": "Unauthorized - Missing or invalid JWT token, or the caller is not an ADMIN"
           },
           "404": {
             "description": "User context not found"
+          },
+          "409": {
+            "description": "Conflict - The device is already paired, or is currently being paired by another user"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation constraints failed"
+          }
+        }
+      }
+    },
+    "/api/v1/devices/pin": {
+      "post": {
+        "summary": "Update device keypad PIN",
+        "description": "Changes the keypad PIN of an already-paired device without re-pairing it, publishing a signed update_pin command over MQTT. The PIN is applied optimistically after publish.\n\nRequires the ADMIN role, and the device must be paired to the caller.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "deviceId",
+                  "pin"
+                ],
+                "properties": {
+                  "deviceId": {
+                    "type": "string",
+                    "example": "lock-001"
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^[0-9]{6,8}$",
+                    "minLength": 6,
+                    "maxLength": 8,
+                    "description": "The new keypad PIN, digits only.",
+                    "example": "739155"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PIN update published successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StatusResponse"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token, or the caller is not an ADMIN"
+          },
+          "404": {
+            "description": "The device is not paired to the caller, or the user context was not found"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Validation constraints failed"
           }
         }
       }
@@ -744,24 +967,13 @@
         }
       }
     },
-    "/api/v1/locks/{deviceId}/command": {
+    "/api/v1/locks/command": {
       "post": {
         "summary": "Send Lock Command",
-        "description": "Publishes a structural command (e.g., LOCK, UNLOCK) targeting a specific physical device identified by its ID.",
+        "description": "Publishes a LOCK or UNLOCK command to a paired device over MQTT, signed with HMAC-SHA256 using the device's per-pairing command key plus a nonce, so the command cannot be forged or replayed.\n\nRequires only a valid JWT; the device must be paired to the caller, resolved as referredById ?: userId.",
         "security": [
           {
             "BearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "deviceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "The unique identification string of the targeted physical lock device"
           }
         ],
         "requestBody": {
@@ -771,15 +983,20 @@
               "schema": {
                 "type": "object",
                 "required": [
+                  "deviceId",
                   "action"
                 ],
                 "properties": {
+                  "deviceId": {
+                    "type": "string",
+                    "description": "The unique identification string of the targeted physical lock device.",
+                    "example": "lock-001"
+                  },
                   "action": {
                     "type": "string",
                     "enum": [
                       "LOCK",
-                      "UNLOCK",
-                      "TOGGLE"
+                      "UNLOCK"
                     ],
                     "example": "LOCK"
                   }
@@ -794,22 +1011,31 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "example": "Command published successfully"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/StatusResponse"
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
               }
             }
           },
-          "400": {
-            "description": "Bad Request - Missing deviceId path value or invalid action parameter"
-          },
           "401": {
             "description": "Unauthorized - Missing or invalid JWT validation token"
+          },
+          "404": {
+            "description": "The device is not paired to the caller, or the user context was not found"
+          },
+          "422": {
+            "description": "Unprocessable Entity - Blank deviceId, or an action other than LOCK/UNLOCK"
           }
         }
       }
