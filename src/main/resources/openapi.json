@@ -108,6 +108,69 @@
             "example": "2026-07-07T14:15:00Z"
           }
         }
+      },
+      "LockEventLogResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 42
+          },
+          "deviceId": {
+            "type": "string",
+            "example": "lock-001"
+          },
+          "event": {
+            "type": "string",
+            "description": "Short label for what happened.",
+            "example": "unlock"
+          },
+          "eventSource": {
+            "type": "string",
+            "description": "Where the event originated.",
+            "example": "app"
+          },
+          "success": {
+            "type": "string",
+            "description": "Outcome of the event, as reported by the source.",
+            "example": "true"
+          },
+          "detail": {
+            "type": "string",
+            "example": "unlocked via app"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the event occurred, as an ISO-8601 UTC instant (always suffixed Z). Note this differs from createdAt/pairedAt elsewhere in this API, which are epoch milliseconds.",
+            "example": "2026-07-28T04:12:33Z"
+          }
+        }
+      },
+      "PagedLockEventLogResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LockEventLogResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 20
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total entries matching the scope, across all pages.",
+            "example": 37
+          }
+        }
       }
     }
   },
@@ -527,6 +590,156 @@
           },
           "404": {
             "description": "User context not found"
+          }
+        }
+      }
+    },
+    "/api/v1/logs": {
+      "get": {
+        "summary": "Read lock event logs",
+        "description": "Returns a paginated, newest-first page of the lock event audit trail for every device paired to the authenticated caller. Supplying deviceId narrows it to a single device.\n\nOwner-scoped rather than admin-gated: any authenticated caller may read their own device history, resolved as referredById ?: userId, so a referred account reads its parent's devices. Entries are clamped to each device's pairing date, so a device that changed hands does not expose the previous owner's history.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Narrow the results to a single device. Omitted or blank spans every device paired to the caller.",
+            "example": "lock-001"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            },
+            "description": "The 1-based page index to fetch. Values below 1 are coerced to 1."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            },
+            "description": "Number of entries per page, clamped to a maximum of 100."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the event log page. A caller with no paired devices receives an empty page, not an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PagedLockEventLogResponse"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token"
+          },
+          "404": {
+            "description": "User context not found, or deviceId is not paired to the caller. Returned for unknown and unowned devices alike, so the response does not confirm whether a device exists."
+          }
+        }
+      }
+    },
+    "/api/v1/devices/{deviceId}/logs": {
+      "get": {
+        "summary": "Read a device's lock event logs",
+        "description": "Device-nested view of GET /api/v1/logs?deviceId=... — same payload and identical ownership rules. Returns a paginated, newest-first page of the audit trail for one device paired to the authenticated caller.",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The unique identification string of the paired device whose logs are requested",
+            "example": "lock-001"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            },
+            "description": "The 1-based page index to fetch. Values below 1 are coerced to 1."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            },
+            "description": "Number of entries per page, clamped to a maximum of 100."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved the event log page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/BaseResponseWrapper"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "$ref": "#/components/schemas/PagedLockEventLogResponse"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Missing or invalid JWT token"
+          },
+          "404": {
+            "description": "User context not found, or the device is not paired to the caller. Returned for unknown and unowned devices alike, so the response does not confirm whether a device exists."
           }
         }
       }

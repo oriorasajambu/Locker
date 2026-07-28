@@ -14,10 +14,10 @@ The server exposes a RESTful API for user management, authentication, and device
 | **Device Pairing** | Two-phase, asynchronous pairing: the server records intent and publishes a request over MQTT; the device confirms back and the pairing is finalized. |
 | **Lock Commands** | Send `LOCK` / `UNLOCK` commands to paired devices, signed with HMAC-SHA256 + nonce to prevent replay/forgery. |
 | **OTP / Guest PIN** | Issue one-time passwords; devices verify guest PINs over MQTT and receive `UNLOCK` / `DENY` responses. |
-| **Event Logging** | All lock and pairing events are persisted from the real-time MQTT stream. |
+| **Event Logging** | All lock and pairing events are persisted from the real-time MQTT stream, and readable over the API scoped to the caller's devices. |
 | **MQTT Abuse Protection** | Rolling rate-limit drops messages from abusive publishers. |
 | **Validation** | Declarative `Validatable` rules map input errors to HTTP 422. |
-| **Pagination** | Paginated user retrieval with configurable page/limit. |
+| **Pagination** | Paginated user and event-log retrieval with configurable page/limit. |
 | **API Docs** | OpenAPI spec + Swagger UI served by the app. |
 
 ## 🛠️ Tech Stack
@@ -53,7 +53,7 @@ The project follows a Clean, layered architecture (Domain, Data, Presentation).
 │   ├── di/module/              # Koin modules (Database, Mqtt, Repository, Security, UseCase)
 │   ├── exception/              # AppException / ValidationException
 │   ├── plugin/                 # Ktor plugin config (Koin, DB, Security, Mqtt, Routing, …)
-│   ├── presentation/routes/    # API routes (Auth, User, Device, LockCommand)
+│   ├── presentation/routes/    # API routes (Auth, User, Device, LockCommand, LockLog)
 │   ├── security/               # JWT, command signing, MQTT traffic control, hashing
 │   └── utils/                  # ApiResponse, pagination, validation framework
 ├── src/main/resources/         # application.yaml, logback.xml, openapi.json
@@ -153,12 +153,47 @@ All API endpoints are prefixed with `/api/v1`. Endpoints marked 🔒 require a `
 | `GET` | `/devices` | 🔒 | List devices paired to the current user. | None |
 | `POST` | `/devices/pair/initiate` | 🔒👑 | Initiate pairing (async, returns 202 Accepted). | `InitiateDevicePairingRequest` |
 | `POST` | `/devices/pin` | 🔒👑 | Change a paired device's keypad PIN (publishes a signed `update_pin`). | `UpdatePinRequest` |
+| `GET` | `/devices/{deviceId}/logs?page={p}&limit={l}` | 🔒 | Paginated event log for one paired device. | None |
 
 ### Locks — `/locks`
 
 | Method | Endpoint | Auth | Description | Request Body |
 | :--- | :--- | :--- | :--- | :--- |
 | `POST` | `/locks/command` | 🔒 | Send a `LOCK`/`UNLOCK` command to a paired device. | `DeviceCommandRequest` |
+
+### Event Logs — `/logs`
+
+| Method | Endpoint | Auth | Description | Request Body |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/logs?deviceId={id}&page={p}&limit={l}` | 🔒 | Paginated event log across the caller's devices; `deviceId` narrows it to one. | None |
+
+Both log endpoints return the same payload and are **owner-scoped**, not admin-gated: any authenticated caller reads only devices paired to them (resolved as `referredById ?: userId`, so a referred account reads its parent's devices). Requesting a device you don't own returns `404`, the same as for an unknown device — so the response never confirms whether a device exists.
+
+Entries are ordered newest first and clamped to each device's pairing date, so a device that changes hands never exposes the previous owner's history. `limit` is capped at 100.
+
+```jsonc
+// GET /api/v1/logs?deviceId=lock-001&page=1&limit=5
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "data": [
+      {
+        "id": 42,
+        "deviceId": "lock-001",
+        "event": "unlock",          // otp_verify, unlock, guest_pin_rejected, …
+        "eventSource": "app",       // keypad, app, server, esp32
+        "success": "true",
+        "detail": "unlocked via app",
+        "timestamp": "2026-07-28T04:12:33Z"
+      }
+    ],
+    "page": 1, "limit": 5, "total": 37
+  }
+}
+```
+
+> ℹ️ `timestamp` is an **ISO-8601 UTC instant** (always suffixed `Z`), unlike `createdAt`/`pairedAt` elsewhere in the API, which are epoch milliseconds.
 
 ### Request Bodies
 
