@@ -36,4 +36,10 @@ object LockEventLogTable : Table(LockEventLogColumn.LOCK_EVENT_LOGS) {
     val timestamp = datetime(LockEventLogColumn.TIMESTAMP)
 
     override val primaryKey = PrimaryKey(id)
+
+    init {
+        // Serves the owner-scoped log read: filter by device, order by recency.
+        // This is an append-only audit trail that grows unbounded, so the scan matters.
+        index(isUnique = false, deviceId, timestamp)
+    }
 }

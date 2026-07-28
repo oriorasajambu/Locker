@@ -1,15 +1,18 @@
 package id.minion.presentation.routes
 import id.minion.i18n.Msg
 
+import id.minion.constant.AppConstants
 import id.minion.data.dto.InitiateDevicePairingRequest
 import id.minion.data.dto.UpdatePinRequest
 import id.minion.data.dto.toResponse
 import id.minion.data.mapper.toResponse
 import id.minion.domain.model.UserRole
 import id.minion.domain.usecase.GetAllPairedDeviceUseCase
+import id.minion.domain.usecase.GetLockEventLogsUseCase
 import id.minion.domain.usecase.InitiateDevicePairingUseCase
 import id.minion.domain.usecase.UpdatePinUseCase
 import id.minion.exception.AppException
+import id.minion.utils.PageRequest
 import id.minion.utils.inject
 import id.minion.utils.referredById
 import id.minion.utils.respondCatching
@@ -22,16 +25,20 @@ import io.ktor.server.auth.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 
+private const val DEVICE_ID = "deviceId"
+
 /**
  * Defines the routing logic for device-related API endpoints.
  *
  * This function sets up routes for managing paired devices, including
- * listing all devices and initiating the pairing process for a new device.
+ * listing all devices, reading a device's event log, and initiating the
+ * pairing process for a new device.
  */
 fun Route.deviceRoutes() {
     val getAllDevices = inject<GetAllPairedDeviceUseCase>()
     val initiatePairing = inject<InitiateDevicePairingUseCase>()
     val updatePin = inject<UpdatePinUseCase>()
+    val getLockEventLogs = inject<GetLockEventLogsUseCase>()
 
     route("/devices") {
         authenticate("auth-jwt") {
@@ -49,6 +56,35 @@ fun Route.deviceRoutes() {
                         ?: call.userId
                         ?: throw AppException.NotFound(Msg.UserNotFound)
                     getAllDevices(userId).toResponse()
+                }
+            }
+
+            /**
+             * Handles GET requests to retrieve a page of lock event logs for one device paired to
+             * the authenticated owner, newest first.
+             *
+             * Endpoint: `GET /api/v1/devices/{deviceId}/logs?page={page}&limit={limit}`
+             *
+             * Device-nested view of `GET /api/v1/logs?deviceId=...`; both delegate to the same
+             * {@link GetLockEventLogsUseCase}, so ownership is enforced identically.
+             *
+             * @param deviceId The ID of the device whose logs are requested.
+             * @return A {@link PagedResponse} of {@link LockEventLogResponse} with pagination metadata.
+             * @throws AppException.NotFound if the user ID cannot be determined from the token, or
+             *   if the device is not paired to the caller.
+             */
+            get("/{$DEVICE_ID}/logs") {
+                call.respondCatching(payloadName = "GetDeviceLogs") {
+                    val ownerId = call.referredById
+                        ?: call.userId
+                        ?: throw AppException.NotFound(Msg.UserNotFound)
+                    val deviceId = call.parameters[DEVICE_ID]
+                        ?: throw AppException.NotFound(Msg.DeviceNotFound)
+                    val pageRequest = PageRequest.from(
+                        call.request.queryParameters[AppConstants.Pagination.PAGE_PARAMETER],
+                        call.request.queryParameters[AppConstants.Pagination.LIMIT_PARAMETER]
+                    )
+                    getLockEventLogs(ownerId, deviceId, pageRequest).toResponse()
                 }
             }
 

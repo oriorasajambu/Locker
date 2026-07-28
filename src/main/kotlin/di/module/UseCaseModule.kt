@@ -45,4 +45,5 @@ val useCaseModule = module {
     single { SendLockCommandUseCase(devicePairRepository = get(), repository = get()) }
     factory { CreateOtpUseCase(repository = get(), devicePairRepository = get()) }
     factory { UpdatePinUseCase(devicePairRepository = get(), messagingRepository = get()) }
+    factory { GetLockEventLogsUseCase(logRepository = get(), devicePairRepository = get()) }
 }

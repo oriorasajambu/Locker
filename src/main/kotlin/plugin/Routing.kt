@@ -5,6 +5,7 @@ import id.minion.i18n.Msg
 import id.minion.presentation.routes.authRoutes
 import id.minion.presentation.routes.deviceRoutes
 import id.minion.presentation.routes.lockCommandRoutes
+import id.minion.presentation.routes.lockLogRoutes
 import id.minion.presentation.routes.userRoutes
 import id.minion.utils.t
 import io.ktor.http.*
@@ -42,6 +43,7 @@ fun Application.configureRouting() {
             userRoutes()
             lockCommandRoutes()
             deviceRoutes()
+            lockLogRoutes()
         }
     }
 }

@@ -2,6 +2,7 @@ package id.minion.support
 
 import id.minion.data.dto.OtpResponse
 import id.minion.domain.model.DevicePairing
+import id.minion.domain.model.LockEventLog
 import id.minion.domain.model.User
 import id.minion.domain.model.UserRole
 import id.minion.domain.repository.TokenBlacklistRepository
@@ -25,6 +26,7 @@ import io.mockk.mockk
 import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 import org.koin.ktor.plugin.Koin
+import java.time.LocalDateTime
 
 /**
  * Shared test harness for route-level tests.
@@ -85,6 +87,17 @@ val deviceFixture = DevicePairing(
     pin = "123456",
 )
 
+/** Fixture: a lock event log entry for [deviceFixture], at a fixed UTC instant. */
+val lockEventLogFixture = LockEventLog(
+    id = 1,
+    deviceId = deviceFixture.deviceId,
+    event = "unlock",
+    eventSource = "app",
+    success = "true",
+    detail = "unlocked via app",
+    timestamp = LocalDateTime.of(2026, 7, 28, 4, 12, 33),
+)
+
 /** Fixture: an OTP response. */
 val otpFixture = OtpResponse(
     deviceId = "lock-001",
@@ -129,6 +142,7 @@ class RouteMocks {
     val initiateDevicePairingUseCase: InitiateDevicePairingUseCase = mockk(relaxed = true)
     val updatePinUseCase: UpdatePinUseCase = mockk(relaxed = true)
     val sendLockCommandUseCase: SendLockCommandUseCase = mockk(relaxed = true)
+    val getLockEventLogsUseCase: GetLockEventLogsUseCase = mockk(relaxed = true)
     val tokenBlacklistRepository: TokenBlacklistRepository = mockk(relaxed = true)
 
     init {
@@ -158,6 +172,7 @@ private fun testModule(mocks: RouteMocks) = module {
     single { mocks.initiateDevicePairingUseCase }
     single { mocks.updatePinUseCase }
     single { mocks.sendLockCommandUseCase }
+    single { mocks.getLockEventLogsUseCase }
 }
 
 /**
